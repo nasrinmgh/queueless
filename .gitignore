@@ -1,0 +1,17 @@
+# AI tool generated files
+queueless-backend/.agents/
+queueless-backend/.claude/
+queueless-backend/.cursor/
+queueless-backend/.devin/
+
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Dependencies
+**/node_modules/
+
+# Build output
+**/dist/
+queueless-backend/prisma.config.ts
