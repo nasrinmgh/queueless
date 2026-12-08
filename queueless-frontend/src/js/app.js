@@ -3,10 +3,10 @@ const app = document.querySelector("#app");
 app.innerHTML = `
  
 <header class="bg-ivory border-b border-stone">
-  <nav class="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
+  <nav class="mx-auto flex max-w-7xl items-center justify-between px-6 py-5 font-title">
 
-    <a href="/" class="text-2xl font-bold text-charcoal">
-      QueueLess<span class="text-terracotta"><svg
+    <a href="/" class="flex justify-around items-center gap-3 text-2xl font-bold text-charcoal">
+      <span class="text-terracotta"><svg
   width="22"
   height="22"
   viewBox="0 0 24 24"
@@ -17,7 +17,7 @@ app.innerHTML = `
   <rect x="3" y="4" width="18" height="3" fill="currentColor"></rect>
   <rect x="3" y="10.5" width="12" height="3" fill="#252A27"></rect>
   <rect x="3" y="17" width="18" height="3" fill="#252A27"></rect>
-</svg></span>
+</svg></span><span class="font-headline text-title-xxlg text-on-surface">QueueLess</span>
     </a>
     <div class="hidden flex md:flex items-center gap-8 ">
       <a href="#how-it-works" class="text-charcoal">How it works</a>
@@ -227,59 +227,224 @@ app.innerHTML = `
 
 
 
-    <section class="features container" id="how-it-works">
-      <div class="section-heading">
-        <span class="eyebrow">WHY QUEUELESS?</span>
-        <h2>Waiting shouldn't be a guessing game.</h2>
-        <p>
-          Keep appointment requests organized and know what happens next.
+    
+<!-- Three-Step How It Works Section -->
+<section id="how-it-works" class="border-t border-outline-variant bg-surface">
+  <div class="max-w-[1200px] mx-auto px-gutter-md md:px-gutter-xl py-section md:py-24">
+
+    <div class="max-w-xl mb-12">
+      <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
+        Three simple steps from request to appointment.
+      </h2>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 border-t border-b border-outline-variant divide-y md:divide-y-0 md:divide-x divide-outline-variant">
+
+      <!-- Step 1 -->
+      <div class="py-gutter-xl md:pr-gutter-xl flex flex-col gap-gutter-sm">
+        <span class="font-mono text-mono-sm text-status-pending">Step 1</span>
+
+        <h3 class="font-title text-title-lg text-on-surface">
+          Create an account and request an appointment
+        </h3>
+
+        <p class="font-body text-body-md text-on-surface-variant text-pretty">
+          Customers create an account, choose a service and submit their preferred date range.
         </p>
       </div>
 
-      <div class="feature-grid">
-        <article class="feature-card">
-          <h3>Create an account and request an appointment</h3>
-          <p>
-           Customers create an account, choose a service and submit their preferred date range.
-          </p>
-        </article>
+      <!-- Step 2 -->
+      <div class="py-gutter-xl md:px-gutter-xl flex flex-col gap-gutter-sm">
+        <span class="font-mono text-mono-sm text-status-pending">Step 2</span>
 
-        <article class="feature-card">
-          <h3>The business reviews the request</h3>
-          <p>
-The business reviews incoming requests and confirms, waitlists or rejects them.          </p>
-        </article>
+        <h3 class="font-title text-title-lg text-on-surface">
+          The business reviews the request
+        </h3>
 
-        <article class="feature-card">
-          <h3>Stay informed about your request</h3>
-          <p>
- Customers log in to check their request status and see appointment details when confirmed.          </p>
-        </article>
+        <p class="font-body text-body-md text-on-surface-variant text-pretty">
+          The business reviews incoming requests and confirms, waitlists or rejects them.
+        </p>
       </div>
-    </section>
 
-    <section class="business-section" id="for-businesses">
-      <div class="container business-content">
-        <div>
-          <span class="eyebrow">FOR SMALL BUSINESSES</span>
-          <h2>Spend less time managing requests.</h2>
-          <p>
-            Keep customer requests organized and manage appointment
-            availability more efficiently.
-          </p>
+      <!-- Step 3 -->
+      <div class="py-gutter-xl md:pl-gutter-xl flex flex-col gap-gutter-sm">
+        <span class="font-mono text-mono-sm text-status-pending">Step 3</span>
+
+        <h3 class="font-title text-title-lg text-on-surface">
+          Stay informed about your request
+        </h3>
+
+        <p class="font-body text-body-md text-on-surface-variant text-pretty">
+          Customers log in to check their request status and see appointment details when confirmed.
+        </p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+    
+<!-- Features for Customers and Small Service Businesses -->
+<section id="for-businesses" class="border-t border-outline-variant bg-surface-container-low">
+  <div class="max-w-[1200px] mx-auto px-gutter-md md:px-gutter-xl py-section md:py-24">
+
+    <div class="max-w-xl mb-12">
+      <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
+        Designed for both sides of the desk.
+      </h2>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 border-t border-outline-variant divide-y md:divide-y-0 md:divide-x divide-outline-variant">
+
+      <!-- For Customers -->
+      <div class="pt-gutter-xl pb-gutter-xl md:pr-12 flex flex-col gap-gutter-lg">
+
+        <div class="pb-gutter-md border-b border-outline-variant">
+          <span class="font-mono text-mono-sm text-status-pending">For customers</span>
+          <h3 class="font-headline text-headline-md text-on-surface mt-1">
+            Clarity without calling
+          </h3>
         </div>
 
-        <a href="/business/register" class="btn btn-primary">
-          Join as a business
-        </a>
+        <div class="flex flex-col gap-gutter-lg">
+
+          <div class="flex items-start gap-gutter-md">
+            <span class="material-symbols-outlined text-[20px] text-primary mt-0.5" aria-hidden="true">visibility</span>
+            <div>
+              <h4 class="font-title text-title-md text-on-surface">Clear request status</h4>
+              <p class="font-body text-body-md text-on-surface-variant mt-1">
+                Log in to see whether your request is pending, confirmed, waitlisted or rejected.
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-gutter-md">
+            <span class="material-symbols-outlined text-[20px] text-primary mt-0.5" aria-hidden="true">event_note</span>
+            <div>
+              <h4 class="font-title text-title-md text-on-surface">Flexible date preferences</h4>
+              <p class="font-body text-body-md text-on-surface-variant mt-1">
+                Submit a preferred date range instead of waiting for a single specific appointment slot.
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-gutter-md">
+            <span class="material-symbols-outlined text-[20px] text-primary mt-0.5" aria-hidden="true">event_available</span>
+            <div>
+              <h4 class="font-title text-title-md text-on-surface">Appointment details in one place</h4>
+              <p class="font-body text-body-md text-on-surface-variant mt-1">
+                Check your confirmed appointment details and keep track of your requests from your account.
+              </p>
+            </div>
+          </div>
+
+        </div>
       </div>
-    </section>
+
+      <!-- For Small Service Businesses -->
+      <div class="pt-gutter-xl pb-gutter-xl md:pl-12 flex flex-col gap-gutter-lg">
+
+        <div class="pb-gutter-md border-b border-outline-variant">
+          <span class="font-mono text-mono-sm text-status-pending">For businesses</span>
+          <h3 class="font-headline text-headline-md text-on-surface mt-1">
+            Control without admin
+          </h3>
+        </div>
+
+        <div class="flex flex-col gap-gutter-lg">
+
+          <div class="flex items-start gap-gutter-md">
+            <span class="material-symbols-outlined text-[20px] text-primary mt-0.5" aria-hidden="true">inbox</span>
+            <div>
+              <h4 class="font-title text-title-md text-on-surface">Organized request overview</h4>
+              <p class="font-body text-body-md text-on-surface-variant mt-1">
+                Manage incoming appointment requests in one structured place instead of scattered messages and notes.
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-gutter-md">
+            <span class="material-symbols-outlined text-[20px] text-primary mt-0.5" aria-hidden="true">event_busy</span>
+            <div>
+              <h4 class="font-title text-title-md text-on-surface">Approval before commitment</h4>
+              <p class="font-body text-body-md text-on-surface-variant mt-1">
+                Review each request and decide whether to confirm, waitlist or reject it based on your availability.
+              </p>
+            </div>
+          </div>
+
+          <div class="flex items-start gap-gutter-md">
+            <span class="material-symbols-outlined text-[20px] text-primary mt-0.5" aria-hidden="true">manage_accounts</span>
+            <div>
+              <h4 class="font-title text-title-md text-on-surface">Control over every request</h4>
+              <p class="font-body text-body-md text-on-surface-variant mt-1 text-balance">
+                View and manage requests for your business, update their status and keep appointment information organized.
+              </p>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- Clear Call-to-Action -->
+<section id="get-started" class="border-t border-outline-variant bg-surface">
+  <div class="max-w-[1200px] mx-auto px-gutter-md md:px-gutter-xl py-section md:py-24 flex flex-col md:flex-row md:items-end justify-between gap-gutter-xl">
+
+    <div class="max-w-xl flex flex-col gap-gutter-md">
+      <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
+        Bring calm to your booking desk.
+      </h2>
+
+      <p class="font-body text-body-lg text-on-surface-variant text-pretty">
+        Give your customers a clearer way to request appointments and manage incoming requests with less uncertainty.
+      </p>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-gutter-md">
+      <a
+        href="/register"
+        class="inline-flex items-center justify-center bg-primary text-on-primary px-gutter-lg py-2.5 rounded font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+      >
+        Create your account
+      </a>
+    </div>
+
+  </div>
+</section>
+
   </main>
 
-  <footer class="footer">
-    <div class="container">
-      <a href="/" class="logo">QueueLess<span>.</span></a>
-      <p>Simple appointments. Clear communication.</p>
+ 
+<!-- Minimal Footer -->
+<footer class="border-t border-outline-variant bg-surface">
+  <div class="max-w-[1200px] mx-auto px-gutter-md md:px-gutter-xl py-gutter-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-lg">
+
+    <div class="flex items-center gap-gutter-md">
+      <span class="font-headline text-title-lg text-on-surface">
+        QueueLess
+      </span>
+
+      <span class="font-label text-label-sm text-on-surface-variant">
+        © 2026 QueueLess
+      </span>
     </div>
-  </footer>
+
+    <nav aria-label="Footer" class="flex flex-wrap items-center gap-gutter-lg">
+      <a href="#how-it-works" class="font-label text-label-sm text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+        Privacy
+      </a>
+
+      <a href="#for-businesses" class="font-label text-label-sm text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
+        Terms
+      </a>
+    </nav>
+
+  </div>
+</footer>
+
 `;
