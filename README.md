@@ -29,9 +29,9 @@ The goal is to make the appointment process more transparent by allowing custome
 
 **Frontend**
 
-- React
 - JavaScript
 - Vite
+- Tailwind
 
 **Backend**
 

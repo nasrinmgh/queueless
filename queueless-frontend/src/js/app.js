@@ -448,3 +448,30 @@ app.innerHTML = `
 </footer>
 
 `;
+
+const tabs = document.querySelectorAll(".filter-tab");
+const rows = document.querySelectorAll(".request-row");
+
+tabs.forEach((tab) => {
+  tab.addEventListener("click", () => {
+    const filter = tab.dataset.filter;
+
+    tabs.forEach((item) => {
+      const isActive = item === tab;
+
+      item.setAttribute("aria-selected", isActive);
+
+      item.classList.toggle("bg-secondary", isActive);
+      item.classList.toggle("text-on-secondary", isActive);
+      item.classList.toggle("text-on-surface-variant", !isActive);
+    });
+
+    rows.forEach((row) => {
+      const status = row.dataset.status;
+
+      const shouldShow = filter === "all" || status === filter;
+
+      row.classList.toggle("hidden", !shouldShow);
+    });
+  });
+});
