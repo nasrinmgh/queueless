@@ -456,6 +456,7 @@ tabs.forEach((tab) => {
   tab.addEventListener("click", () => {
     const filter = tab.dataset.filter;
 
+    // Update active tab
     tabs.forEach((item) => {
       const isActive = item === tab;
 
@@ -466,6 +467,7 @@ tabs.forEach((tab) => {
       item.classList.toggle("text-on-surface-variant", !isActive);
     });
 
+    // Filter table rows
     rows.forEach((row) => {
       const status = row.dataset.status;
 
