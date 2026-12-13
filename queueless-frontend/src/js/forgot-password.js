@@ -75,3 +75,17 @@ recoveryForm.addEventListener("submit", (event) => {
     email: emailInput.value.trim().toLowerCase(),
   });
 });
+
+const requestCard = document.querySelector("#recovery-request-card");
+const confirmationCard = document.querySelector("#recovery-confirmation-card");
+
+recoveryForm.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  if (!validateForm()) return;
+
+  requestCard.classList.add("hidden");
+
+  confirmationCard.classList.remove("hidden");
+  confirmationCard.classList.add("flex");
+});

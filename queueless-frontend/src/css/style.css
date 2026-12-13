@@ -109,3 +109,13 @@
   direction: ltr;
   vertical-align: middle;
 }
+
+/* Page exit transition */
+.page-exit {
+  opacity: 0;
+  transform: translateY(-12px);
+  transition:
+    opacity 280ms ease,
+    transform 280ms ease;
+  pointer-events: none;
+}

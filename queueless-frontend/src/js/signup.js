@@ -85,7 +85,7 @@ function hideError() {
 
 // 4. Form validation
 
-signupForm.addEventListener("submit", (event) => {
+signupForm.addEventListener("submit", async (event) => {
   event.preventDefault();
 
   const name = nameInput.value.trim();
@@ -117,18 +117,63 @@ signupForm.addEventListener("submit", (event) => {
     return;
   }
 
-  // Temporary: Backend connection will be added later.
-  console.log({
-    accountType,
-    name,
-    email,
-  });
+  const submitButton = document.querySelector("#signup-submit-btn");
 
-  console.log("Frontend validation passed.");
+  const endpoint =
+    accountType === "customer"
+      ? "http://localhost:3001/api/customers"
+      : "http://localhost:3001/api/businesses";
+
+  try {
+    submitButton.disabled = true;
+    submitLabel.textContent = "Creating account...";
+
+    const response = await fetch(endpoint, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        name,
+        email,
+        password,
+      }),
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.message || "Registration failed.");
+    }
+
+    // Registration successful
+    signupForm.reset();
+
+    // Reset password visibility
+    document.querySelectorAll(".password-toggle").forEach((button) => {
+      const input = document.getElementById(button.dataset.toggleTarget);
+
+      input.type = "password";
+      button.querySelector("span").textContent = "Show";
+      button.setAttribute("aria-pressed", "false");
+    });
+
+    hideError();
+
+    alert("Your account has been created successfully!");
+
+    console.log("Registration successful:", data);
+  } catch (error) {
+    showError(error.message);
+    console.error("Registration error:", error);
+  } finally {
+    submitButton.disabled = false;
+
+    submitLabel.textContent =
+      accountType === "customer"
+        ? "Create customer account"
+        : "Create business account";
+  }
 });
-
-// Clear form inputs
-signupForm.reset();
-
 // Clear error message
-hideError();
+//hideError();

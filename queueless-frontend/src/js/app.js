@@ -24,14 +24,23 @@ app.innerHTML = `
       <a href="#for-businesses" class="text-charcoal">For businesses</a>
     </div>
 
-    <div class="flex items-center gap-5">
-      <a href="/login" class="text-charcoal">Log in</a>
+    
+<div class="flex items-center gap-5">
+    <a href="/login/" id="auth-login-link" class="text-charcoal">
+        Log in
+    </a>
 
-      <a href="/register"
-         class="rounded-md bg-terracotta px-5 py-3 text-white">
+    <a href="/signup/" id="auth-signup-link"
+       class="rounded-md bg-terracotta px-5 py-3 text-white">
         Get started
-      </a>
-    </div>
+    </a>
+
+    <button id="auth-logout-btn"
+        class="hidden text-charcoal"
+        type="button">
+        Log out
+    </button>
+</div>
 
   </nav>
 </header>
@@ -448,6 +457,56 @@ app.innerHTML = `
 </footer>
 
 `;
+
+// To logout the user
+
+const loginLink = document.getElementById("auth-login-link");
+const signupLink = document.getElementById("auth-signup-link");
+const logoutBtn = document.getElementById("auth-logout-btn");
+
+function updateAuthUI() {
+  const user = JSON.parse(localStorage.getItem("user"));
+  const token = localStorage.getItem("token");
+
+  const isLoggedIn =
+    token && user && (user.role === "customer" || user.role === "business");
+
+  if (loginLink) {
+    loginLink.classList.toggle("hidden", Boolean(isLoggedIn));
+  }
+
+  if (signupLink) {
+    signupLink.classList.toggle("hidden", Boolean(isLoggedIn));
+  }
+
+  if (logoutBtn) {
+    logoutBtn.classList.toggle("hidden", !isLoggedIn);
+  }
+}
+
+updateAuthUI();
+
+logoutBtn?.addEventListener("click", () => {
+  const mainContent = document.querySelector("main");
+
+  if (!mainContent) {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    window.location.href = "/";
+    return;
+  }
+
+  mainContent.classList.add("page-exit");
+
+  setTimeout(() => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+
+    window.location.href = "/";
+  }, 280);
+
+  updateAuthUI();
+});
 
 const tabs = document.querySelectorAll(".filter-tab");
 const rows = document.querySelectorAll(".request-row");

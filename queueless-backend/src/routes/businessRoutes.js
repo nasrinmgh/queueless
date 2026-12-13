@@ -2,14 +2,14 @@ const express = require("express");
 const router = express.Router();
 const pool = require("../config/db");
 const bcrypt = require("bcrypt");
+const jwt = require("jsonwebtoken");
 
-//responsible for business-related enpoints
+const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
 // GET all businesses
 router.get("/", async (req, res) => {
   try {
-    const result = await pool.query(
-      "SELECT id, name, email, created_at FROM businesses",
-    );
+    const result = await pool.query("SELECT id, name FROM businesses");
 
     res.json(result.rows);
   } catch (error) {
@@ -29,13 +29,45 @@ router.post("/", async (req, res) => {
       });
     }
 
+    if (typeof name !== "string" || !name.trim()) {
+      return res.status(400).json({
+        error: "Please enter a valid name",
+      });
+    }
+
+    if (typeof email !== "string") {
+      return res.status(400).json({
+        error: "Invalid email format",
+      });
+    }
+
+    const normalizedName = name.trim();
+    const normalizedEmail = email.trim().toLowerCase();
+
+    if (!emailRegex.test(normalizedEmail)) {
+      return res.status(400).json({
+        error: "Invalid email format",
+      });
+    }
+
+    if (
+      typeof password !== "string" ||
+      password.length < 8 ||
+      Buffer.byteLength(password, "utf8") > 72
+    ) {
+      return res.status(400).json({
+        error:
+          "Password must be at least 8 characters and no more than 72 bytes",
+      });
+    }
+
     const passwordHash = await bcrypt.hash(password, 10);
 
     const result = await pool.query(
       `INSERT INTO businesses (name, email, password_hash)
        VALUES ($1, $2, $3)
        RETURNING id, name, email, created_at`,
-      [name, email, passwordHash],
+      [normalizedName, normalizedEmail, passwordHash],
     );
 
     res.status(201).json(result.rows[0]);
@@ -49,6 +81,79 @@ router.post("/", async (req, res) => {
     }
 
     res.status(500).json({ error: "Server error" });
+  }
+});
+
+// POST - Business Login
+router.post("/login", async (req, res) => {
+  const { email, password } = req.body;
+
+  if (
+    typeof email !== "string" ||
+    typeof password !== "string" ||
+    !email.trim() ||
+    !password
+  ) {
+    return res.status(400).json({
+      error: "Email and password are required",
+    });
+  }
+
+  const normalizedEmail = email.trim().toLowerCase();
+
+  if (!emailRegex.test(normalizedEmail)) {
+    return res.status(400).json({
+      error: "Invalid email format",
+    });
+  }
+
+  try {
+    const result = await pool.query(
+      `SELECT id, name, email, password_hash
+       FROM businesses
+       WHERE email = $1`,
+      [normalizedEmail],
+    );
+
+    if (result.rows.length === 0) {
+      return res.status(401).json({
+        error: "Invalid email or password",
+      });
+    }
+
+    const businessOwner = result.rows[0];
+
+    const isPasswordValid = await bcrypt.compare(
+      password,
+      businessOwner.password_hash,
+    );
+
+    if (!isPasswordValid) {
+      return res.status(401).json({
+        error: "Invalid email or password",
+      });
+    }
+
+    const token = jwt.sign(
+      { id: businessOwner.id, role: "business" },
+      process.env.JWT_SECRET,
+      { expiresIn: "1h" },
+    );
+
+    res.json({
+      token,
+      user: {
+        id: businessOwner.id,
+        name: businessOwner.name,
+        email: businessOwner.email,
+        role: "business",
+      },
+    });
+  } catch (error) {
+    console.error(error.message);
+    res.status(500).json({
+      error: "Server error",
+    });
   }
 });
 
