@@ -2,48 +2,123 @@ const app = document.querySelector("#app");
 
 app.innerHTML = `
  
+
 <header class="bg-ivory border-b border-stone">
-  <nav class="mx-auto flex max-w-7xl items-center justify-between px-6 py-5 font-title">
+    <nav class="mx-auto max-w-7xl px-6 font-title">
 
-    <a href="/" class="flex justify-around items-center gap-3 text-2xl font-bold text-charcoal">
-      <span class="text-terracotta"><svg
-  width="22"
-  height="22"
-  viewBox="0 0 24 24"
-  fill="none"
-  aria-hidden="true"
-  class="text-primary"
->
-  <rect x="3" y="4" width="18" height="3" fill="currentColor"></rect>
-  <rect x="3" y="10.5" width="12" height="3" fill="#252A27"></rect>
-  <rect x="3" y="17" width="18" height="3" fill="#252A27"></rect>
-</svg></span><span class="font-headline text-title-xxlg text-on-surface">QueueLess</span>
-    </a>
-    <div class="hidden flex md:flex items-center gap-8 ">
-      <a href="#how-it-works" class="text-charcoal">How it works</a>
-      <a href="#for-businesses" class="text-charcoal">For businesses</a>
-    </div>
+        <!-- Main Header Row -->
+        <div class="flex items-center justify-between py-5">
 
-    
-<div class="flex items-center gap-5">
-    <a href="/login/" id="auth-login-link" class="text-charcoal">
-        Log in
-    </a>
+            <a href="/" class="flex justify-around items-center gap-3 text-2xl font-bold text-charcoal">
+                <span class="text-terracotta">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none"
+                        aria-hidden="true" class="text-primary">
+                        <rect x="3" y="4" width="18" height="3" fill="currentColor"></rect>
+                        <rect x="3" y="10.5" width="12" height="3" fill="#252A27"></rect>
+                        <rect x="3" y="17" width="18" height="3" fill="#252A27"></rect>
+                    </svg>
+                </span>
+                <span class="font-headline text-title-xxlg text-on-surface">QueueLess</span>
+            </a>
 
-    <a href="/signup/" id="auth-signup-link"
-       class="rounded-md bg-terracotta px-5 py-3 text-white">
-        Get started
-    </a>
+            <!-- Desktop Navigation -->
+            <div class="hidden md:flex items-center gap-8">
+                <a href="#how-it-works" class="text-charcoal">How it works</a>
+                <a href="#for-businesses" class="text-charcoal">For businesses</a>
+            </div>
 
-    <button id="auth-logout-btn"
-        class="hidden text-charcoal"
-        type="button">
-        Log out
-    </button>
-</div>
+            <!-- Desktop Authentication -->
+            <div class="hidden md:flex items-center gap-5">
 
-  </nav>
+                <a href="/login/" id="auth-login-link" class="text-charcoal">
+                    Log in
+                </a>
+
+                <a href="/signup/" id="auth-signup-link"
+                    class="rounded-md bg-terracotta px-5 py-3 text-white">
+                    Get started
+                </a>
+
+                <!-- Desktop User Menu -->
+                <div id="auth-user-menu" class="hidden relative">
+
+                    <button id="auth-user-menu-btn" type="button"
+                        aria-expanded="false" aria-haspopup="true"
+                        class="flex items-center gap-2 rounded-md border border-stone px-3 py-2 text-charcoal">
+                        <span id="auth-user-initials"
+                            class="flex h-7 w-7 items-center justify-center rounded-full bg-stone text-sm">
+                            --
+                        </span>
+                        <span id="auth-user-name">User</span>
+                        <span class="material-symbols-outlined text-[18px]">
+                            expand_more
+                        </span>
+                    </button>
+
+                    <div id="auth-user-dropdown"
+                        class="hidden absolute right-0 mt-2 w-48 rounded-md border border-stone bg-ivory py-1 shadow-lg z-50">
+
+                        <a id="desktop-dashboard-link" href="/customer-dashboard/"
+                            class="block px-4 py-2 text-charcoal hover:bg-stone">
+                            Dashboard
+                        </a>
+
+                        <div class="my-1 border-t border-stone"></div>
+
+                        <button id="auth-logout-btn" type="button"
+                            class="w-full px-4 py-2 text-left text-charcoal hover:bg-stone">
+                            Log out
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <button id="mobile-nav-toggle" type="button"
+                aria-label="Toggle navigation menu"
+                aria-expanded="false"
+                class="md:hidden flex h-10 w-10 items-center justify-center rounded-md border border-stone text-charcoal">
+                <span class="material-symbols-outlined">menu</span>
+            </button>
+        </div>
+
+        <!-- Mobile Navigation -->
+        <div id="mobile-nav" class="hidden md:hidden border-t border-stone py-4">
+            <div class="flex flex-col gap-4">
+
+                <a href="#how-it-works" class="text-charcoal">
+                    How it works
+                </a>
+
+                <a href="/businesses/" class="text-charcoal">
+                    Find a Business
+                </a>
+
+                <a id="mobile-dashboard-link" href="/customer-dashboard/"
+                    class="hidden text-charcoal">
+                    Dashboard
+                </a>
+
+                <a href="/login/" id="mobile-login-link" class="text-charcoal">
+                    Log in
+                </a>
+
+                <a href="/signup/" id="mobile-signup-link"
+                    class="text-charcoal">
+                    Get started
+                </a>
+
+                <button id="mobile-logout-btn" type="button"
+                    class="hidden text-left text-charcoal">
+                    Log out
+                </button>
+
+            </div>
+        </div>
+
+    </nav>
 </header>
+
 
   <main>
     
@@ -458,31 +533,128 @@ app.innerHTML = `
 
 `;
 
-// To logout the user
-
 const loginLink = document.getElementById("auth-login-link");
 const signupLink = document.getElementById("auth-signup-link");
+const userMenu = document.getElementById("auth-user-menu");
+const userMenuBtn = document.getElementById("auth-user-menu-btn");
+const userDropdown = document.getElementById("auth-user-dropdown");
+
+const mobileLoginLink = document.getElementById("mobile-login-link");
+const mobileSignupLink = document.getElementById("mobile-signup-link");
+const mobileDashboardLink = document.getElementById("mobile-dashboard-link");
+
 const logoutBtn = document.getElementById("auth-logout-btn");
+const mobileLogoutBtn = document.getElementById("mobile-logout-btn");
+
+const mobileNavToggle = document.getElementById("mobile-nav-toggle");
+const mobileNav = document.getElementById("mobile-nav");
 
 function updateAuthUI() {
-  const user = JSON.parse(localStorage.getItem("user"));
   const token = localStorage.getItem("token");
 
+  let user = null;
+
+  try {
+    user = JSON.parse(localStorage.getItem("user"));
+  } catch {
+    user = null;
+  }
+
   const isLoggedIn =
-    token && user && (user.role === "customer" || user.role === "business");
+    Boolean(token) &&
+    user &&
+    (user.role === "customer" || user.role === "business");
 
-  if (loginLink) {
-    loginLink.classList.toggle("hidden", Boolean(isLoggedIn));
-  }
+  // Desktop authentication
+  loginLink?.classList.toggle("hidden", Boolean(isLoggedIn));
+  signupLink?.classList.toggle("hidden", Boolean(isLoggedIn));
+  userMenu?.classList.toggle("hidden", !isLoggedIn);
 
-  if (signupLink) {
-    signupLink.classList.toggle("hidden", Boolean(isLoggedIn));
-  }
+  // Mobile authentication
+  mobileLoginLink?.classList.toggle("hidden", Boolean(isLoggedIn));
+  mobileSignupLink?.classList.toggle("hidden", Boolean(isLoggedIn));
+  mobileDashboardLink?.classList.toggle("hidden", !isLoggedIn);
+  mobileLogoutBtn?.classList.toggle("hidden", !isLoggedIn);
 
-  if (logoutBtn) {
-    logoutBtn.classList.toggle("hidden", !isLoggedIn);
+  if (isLoggedIn) {
+    const dashboardUrl =
+      user.role === "business"
+        ? "/business-dashboard/"
+        : "/customer-dashboard/";
+
+    const dashboardLink = document.getElementById("desktop-dashboard-link");
+
+    if (dashboardLink) dashboardLink.href = dashboardUrl;
+    if (mobileDashboardLink) mobileDashboardLink.href = dashboardUrl;
+
+    const userName = user.name || "User";
+
+    document.getElementById("auth-user-name").textContent = userName;
+
+    const nameParts = userName.trim().split(/\s+/);
+    const initials =
+      nameParts.length > 1
+        ? nameParts[0][0] + nameParts[nameParts.length - 1][0]
+        : nameParts[0].slice(0, 2);
+
+    document.getElementById("auth-user-initials").textContent =
+      initials.toUpperCase();
   }
 }
+
+updateAuthUI();
+
+// Desktop user dropdown
+userMenuBtn?.addEventListener("click", () => {
+  const isExpanded = userMenuBtn.getAttribute("aria-expanded") === "true";
+
+  userMenuBtn.setAttribute("aria-expanded", String(!isExpanded));
+  userDropdown?.classList.toggle("hidden");
+});
+
+// Close desktop dropdown when clicking outside
+document.addEventListener("click", (event) => {
+  if (
+    userMenuBtn &&
+    userDropdown &&
+    !userMenuBtn.contains(event.target) &&
+    !userDropdown.contains(event.target)
+  ) {
+    userDropdown.classList.add("hidden");
+    userMenuBtn.setAttribute("aria-expanded", "false");
+  }
+});
+
+// Mobile navigation
+mobileNavToggle?.addEventListener("click", () => {
+  const isExpanded = mobileNavToggle.getAttribute("aria-expanded") === "true";
+
+  mobileNavToggle.setAttribute("aria-expanded", String(!isExpanded));
+  mobileNav?.classList.toggle("hidden");
+});
+
+// Logout
+function logout() {
+  const mainContent = document.querySelector("main");
+
+  if (!mainContent) {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    window.location.href = "/";
+    return;
+  }
+
+  mainContent.classList.add("page-exit");
+
+  setTimeout(() => {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
+    window.location.href = "/";
+  }, 280);
+}
+
+logoutBtn?.addEventListener("click", logout);
+mobileLogoutBtn?.addEventListener("click", logout);
 
 updateAuthUI();
 

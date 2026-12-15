@@ -88,14 +88,9 @@
                                 </p>
                             </div>
 
-                            <a href="/customer-dashboard/" role="menuitem"
+                            <a href="#" role="menuitem"
                                 class="block px-3 py-2 font-body text-body-md text-on-surface hover:bg-surface-container">
-                                Dashboard
-                            </a>
-
-                            <a href="/businesses/" role="menuitem"
-                                class="block px-3 py-2 font-body text-body-md text-on-surface hover:bg-surface-container">
-                                Find a Business
+                                My Profile
                             </a>
 
                             <div class="border-t border-outline-variant my-1"></div>
@@ -161,13 +156,13 @@
 
                     </div>
 
-                    <a href="/businesses/"
+                    <a href="/new-request/"
                         class="inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary px-gutter-lg py-2.5 rounded font-label text-label-lg hover:bg-secondary transition-colors shrink-0">
+                        <!--
                         <span class="material-symbols-outlined text-[18px]">
                             search
-                        </span>
-
-                        Find a Business
+                        </span>-->
+                        New Request
                     </a>
 
                 </section>
@@ -480,6 +475,74 @@
 
         </div>
     </div>
+
+
+    <!-- Cancel Confirmation Modal -->
+    <div id="cancel-confirm-modal" role="dialog" aria-modal="true" aria-labelledby="cancel-modal-title"
+        class="hidden fixed inset-0 z-40 bg-charcoal/40 items-center justify-center p-gutter-md">
+
+        <div
+            class="w-full max-w-[460px] bg-surface-container-low border border-outline-variant rounded p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-lg">
+
+            <header class="flex flex-col gap-2">
+                <h2 id="cancel-modal-title" class="font-headline text-headline-md text-on-surface">
+                    Cancel request?
+                </h2>
+
+                <p class="font-body text-body-md text-on-surface-variant">
+                    Are you sure you want to cancel this request? This action cannot be undone.
+                </p>
+            </header>
+
+            <footer class="flex items-center justify-end gap-gutter-md">
+                <button id="keep-request-btn" type="button"
+                    class="px-gutter-md py-2 border border-outline-variant rounded font-label text-label-md text-on-surface hover:bg-surface-container">
+                    Keep request
+                </button>
+
+                <button id="confirm-cancel-btn" type="button"
+                    class="px-gutter-md py-2 bg-primary text-on-primary rounded font-label text-label-md hover:opacity-90">
+                    Yes, cancel
+                </button>
+            </footer>
+
+        </div>
+    </div>
+
+    <!-- Cancellation Success Modal -->
+    <div id="cancel-success-modal" role="dialog" aria-modal="true" aria-labelledby="cancel-success-title"
+        class="hidden fixed inset-0 z-50 bg-charcoal/40 items-center justify-center p-gutter-md">
+
+        <div
+            class="w-full max-w-[460px] bg-surface-container-low border border-outline-variant rounded p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-lg">
+
+            <header class="flex flex-col items-center text-center gap-3">
+                <div class="w-12 h-12 rounded-full bg-[#E4EFE5] flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[#3F7650] text-3xl">
+                        check_circle
+                    </span>
+                </div>
+
+                <h2 id="cancel-success-title" class="font-headline text-headline-md text-on-surface">
+                    Request cancelled
+                </h2>
+
+                <p class="font-body text-body-md text-on-surface-variant">
+                    Your request has been successfully cancelled.
+                </p>
+            </header>
+
+            <footer class="flex justify-center">
+                <button id="cancel-success-close" type="button"
+                    class="w-full px-gutter-md py-2 bg-[#A65D43] text-white rounded font-label text-label-md hover:opacity-90">
+                    Done
+                </button>
+            </footer>
+
+        </div>
+    </div>
+
+
 
     <script type="module" src="/src/js/customer-dashboard.js"></script>
 

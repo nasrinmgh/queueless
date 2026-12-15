@@ -1,41 +1,548 @@
-// 1. Check authentication
+// 1. Authentication
 const token = localStorage.getItem("token");
-const user = JSON.parse(localStorage.getItem("user"));
+const user = JSON.parse(localStorage.getItem("user") || "null");
 
 if (!token || !user || user.role !== "customer") {
   window.location.href = "/login/";
 }
 
-// 2. Display customer information
+// 2. Customer information
 const profileName = document.getElementById("profile-name");
 const mobileProfileName = document.getElementById("mobile-profile-name");
 const profileInitials = document.getElementById("profile-initials");
 const welcomeHeading = document.getElementById("welcome-heading");
 
-if (user) {
-  const name = user.name || "Customer";
-  const initials = name
-    .split(" ")
-    .map((part) => part[0])
-    .join("")
-    .slice(0, 2)
-    .toUpperCase();
+const customerName = user?.name || "Customer";
 
-  if (profileName) profileName.textContent = name;
-  if (mobileProfileName) mobileProfileName.textContent = name;
-  if (profileInitials) profileInitials.textContent = initials;
-  if (welcomeHeading) welcomeHeading.textContent = `Welcome back, ${name}`;
+const initials = customerName
+  .split(" ")
+  .map((part) => part[0])
+  .join("")
+  .slice(0, 2)
+  .toUpperCase();
+
+if (profileName) profileName.textContent = customerName;
+if (mobileProfileName) mobileProfileName.textContent = customerName;
+if (profileInitials) profileInitials.textContent = initials;
+if (welcomeHeading)
+  welcomeHeading.textContent = `Welcome back, ${customerName}`;
+
+// 3. State
+let requestsData = [];
+let activeFilter = "all";
+let isEmptyPreview = false;
+let activeModalId = null;
+
+// 4. DOM elements
+const tableWrapper = document.getElementById("requests-table-wrapper");
+const mobileList = document.getElementById("mobile-requests-list");
+const emptyState = document.getElementById("empty-state");
+const tbody = document.getElementById("desktop-requests-tbody");
+
+// 5. Helpers
+function escapeHTML(value) {
+  return String(value ?? "").replace(
+    /[&<>"']/g,
+    (char) =>
+      ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      })[char],
+  );
 }
 
-// 3. Profile dropdown
+function formatDate(value, options = {}) {
+  if (!value) return "—";
+
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Berlin",
+    day: "2-digit",
+    month: "short",
+    year: "numeric",
+    ...options,
+  }).format(new Date(value));
+}
+
+function formatDateRange(from, to) {
+  const start = formatDate(from);
+  const end = formatDate(to);
+
+  return start === end ? start : `${start} – ${end}`;
+}
+
+function formatConfirmedDate(value) {
+  if (!value) return null;
+
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Berlin",
+    weekday: "short",
+    day: "2-digit",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(new Date(value));
+}
+
+function normalizeStatus(status) {
+  return status
+    ? status.charAt(0).toUpperCase() + status.slice(1).toLowerCase()
+    : "Pending";
+}
+
+// 6. Status badge
+function getBadgeHtml(status) {
+  const map = {
+    Pending: {
+      bg: "bg-status-pending-container text-on-status-pending-container",
+      dot: "bg-status-pending",
+    },
+    Confirmed: {
+      bg: "bg-status-confirmed-container text-on-status-confirmed-container",
+      dot: "bg-status-confirmed",
+    },
+    Waitlisted: {
+      bg: "bg-status-waitlisted-container text-on-status-waitlisted-container",
+      dot: "bg-status-waitlisted",
+    },
+    Rejected: {
+      bg: "bg-status-rejected-container text-on-status-rejected-container",
+      dot: "bg-status-rejected",
+    },
+    Cancelled: {
+      bg: "bg-status-cancelled-container text-on-status-cancelled-container",
+      dot: "bg-status-cancelled",
+    },
+  };
+
+  const cfg = map[status] || map.Pending;
+
+  return `
+    <span role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm ${cfg.bg} border border-outline-variant font-label text-label-sm whitespace-nowrap">
+      <span class="w-1.5 h-1.5 rounded-full ${cfg.dot}" aria-hidden="true"></span>
+      <span>${status}</span>
+    </span>
+  `;
+}
+
+function getCancelLabel(status) {
+  if (status === "Confirmed") return "Cancel appointment";
+  if (status === "Pending" || status === "Waitlisted") {
+    return "Cancel request";
+  }
+
+  return null;
+}
+
+// 7. Fetch customer requests
+async function fetchRequests() {
+  try {
+    const response = await fetch(
+      "http://localhost:3001/api/appointments/my-requests",
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      },
+    );
+
+    if (response.status === 401 || response.status === 403) {
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      window.location.href = "/login/";
+      return;
+    }
+
+    if (!response.ok) {
+      throw new Error("Could not load appointment requests.");
+    }
+
+    const data = await response.json();
+
+    requestsData = data.map((item) => ({
+      id: item.id,
+      business: item.business_name || "Unknown business",
+      location: item.business_address || "Address not provided",
+      service: item.service_type,
+      description: item.description,
+      preferredRange: formatDateRange(
+        item.preferred_date_from,
+        item.preferred_date_to,
+      ),
+      confirmedDate: formatConfirmedDate(item.appointment_at),
+      createdDate: formatDate(item.created_at),
+      status: normalizeStatus(item.status),
+    }));
+
+    render();
+  } catch (error) {
+    console.error("Fetch requests error:", error);
+
+    if (emptyState) {
+      emptyState.classList.remove("hidden");
+      emptyState.querySelector("h3").textContent = "Unable to load requests";
+      emptyState.querySelector("p").textContent =
+        "Please refresh the page and try again.";
+    }
+
+    tableWrapper?.classList.add("hidden");
+    mobileList?.classList.add("hidden");
+  }
+}
+
+// 8. Summary counts
+function updateCounts() {
+  document.getElementById("count-pending").textContent = requestsData.filter(
+    (r) => r.status === "Pending",
+  ).length;
+
+  document.getElementById("count-confirmed").textContent = requestsData.filter(
+    (r) => r.status === "Confirmed",
+  ).length;
+
+  document.getElementById("count-waitlisted").textContent = requestsData.filter(
+    (r) => r.status === "Waitlisted",
+  ).length;
+}
+
+// 9. Render requests
+function render() {
+  updateCounts();
+
+  const filtered = isEmptyPreview
+    ? []
+    : requestsData.filter(
+        (r) => activeFilter === "all" || r.status === activeFilter,
+      );
+
+  if (filtered.length === 0) {
+    tableWrapper?.classList.add("hidden");
+    mobileList?.classList.add("hidden");
+    emptyState?.classList.remove("hidden");
+    return;
+  }
+
+  emptyState?.classList.add("hidden");
+  tableWrapper?.classList.remove("hidden");
+  mobileList?.classList.remove("hidden");
+
+  // Desktop table
+  if (tbody) {
+    tbody.innerHTML = filtered
+      .map((req) => {
+        const cancelLabel = getCancelLabel(req.status);
+
+        const dateDisplay = req.confirmedDate
+          ? `
+          <div class="flex flex-col">
+            <span class="font-mono text-mono-sm text-status-confirmed tabular-nums">
+              ${escapeHTML(req.confirmedDate)}
+            </span>
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">
+              Pref: ${escapeHTML(req.preferredRange)}
+            </span>
+          </div>
+        `
+          : `
+          <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">
+            ${escapeHTML(req.preferredRange)}
+          </span>
+        `;
+
+        const cancelBtn = cancelLabel
+          ? `
+          <button type="button" data-action="cancel" data-id="${req.id}"
+            class="font-label text-label-sm text-status-rejected hover:underline underline-offset-4 ml-3">
+            ${cancelLabel}
+          </button>
+        `
+          : "";
+
+        return `
+        <tr class="hover:bg-surface-container transition-colors duration-state-change">
+          <td class="px-gutter-lg py-4">
+            <div class="flex flex-col">
+              <span class="font-title text-title-md text-on-surface">${escapeHTML(req.business)}</span>
+              <span class="font-mono text-mono-sm text-on-surface-variant">${escapeHTML(req.location)}</span>
+            </div>
+          </td>
+
+          <td class="px-gutter-md py-4 font-body text-body-md text-on-surface-variant max-w-[220px]">
+            ${escapeHTML(req.service)}
+          </td>
+
+          <td class="px-gutter-md py-4">${dateDisplay}</td>
+
+          <td class="px-gutter-md py-4 font-mono text-mono-sm text-on-surface-variant tabular-nums">
+            ${escapeHTML(req.createdDate)}
+          </td>
+
+          <td class="px-gutter-md py-4">${getBadgeHtml(req.status)}</td>
+
+          <td class="px-gutter-lg py-4 text-right whitespace-nowrap">
+            <button type="button" data-action="details" data-id="${req.id}"
+              class="font-label text-label-sm text-on-surface hover:text-primary underline decoration-outline-variant underline-offset-4">
+              View details
+            </button>
+            ${cancelBtn}
+          </td>
+        </tr>
+      `;
+      })
+      .join("");
+  }
+
+  // Mobile cards
+  if (mobileList) {
+    mobileList.innerHTML = filtered
+      .map((req) => {
+        const cancelLabel = getCancelLabel(req.status);
+
+        const confirmedLine = req.confirmedDate
+          ? `
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-label text-label-sm text-on-surface-variant">Confirmed</span>
+            <span class="font-mono text-mono-sm text-status-confirmed tabular-nums">
+              ${escapeHTML(req.confirmedDate)}
+            </span>
+          </div>
+        `
+          : "";
+
+        const cancelBtn = cancelLabel
+          ? `
+          <button type="button" data-action="cancel" data-id="${req.id}"
+            class="flex-1 py-2 px-3 rounded border border-outline-variant bg-surface font-label text-label-sm text-status-rejected">
+            ${cancelLabel}
+          </button>
+        `
+          : "";
+
+        return `
+        <article class="bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-md">
+          <div class="flex items-start justify-between gap-gutter-sm">
+            <div>
+              <h3 class="font-title text-title-md text-on-surface">${escapeHTML(req.business)}</h3>
+              <p class="font-mono text-mono-sm text-on-surface-variant">${escapeHTML(req.location)}</p>
+            </div>
+            ${getBadgeHtml(req.status)}
+          </div>
+
+          <p class="font-body text-body-md text-on-surface-variant">
+            ${escapeHTML(req.service)}
+          </p>
+
+          <div class="pt-gutter-sm border-t border-outline-variant flex flex-col gap-1.5">
+            ${confirmedLine}
+
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-label text-label-sm text-on-surface-variant">Preferred</span>
+              <span class="font-mono text-mono-sm text-on-surface tabular-nums">
+                ${escapeHTML(req.preferredRange)}
+              </span>
+            </div>
+
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-label text-label-sm text-on-surface-variant">Requested</span>
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums">
+                ${escapeHTML(req.createdDate)}
+              </span>
+            </div>
+          </div>
+
+          <div class="pt-gutter-sm border-t border-outline-variant flex items-center gap-gutter-sm">
+            <button type="button" data-action="details" data-id="${req.id}"
+              class="flex-1 py-2 px-3 rounded border border-outline-variant bg-surface font-label text-label-sm text-on-surface">
+              View details
+            </button>
+            ${cancelBtn}
+          </div>
+        </article>
+      `;
+      })
+      .join("");
+  }
+}
+
+// 10. Request details modal
+function openModal(id) {
+  const req = requestsData.find((r) => r.id === Number(id));
+  if (!req) return;
+
+  activeModalId = req.id;
+
+  document.getElementById("modal-business").textContent = req.business;
+  document.getElementById("modal-location").textContent = req.location;
+  document.getElementById("modal-status-badge").innerHTML = getBadgeHtml(
+    req.status,
+  );
+  document.getElementById("modal-service").textContent = req.service;
+  document.getElementById("modal-preferred").textContent = req.preferredRange;
+  document.getElementById("modal-created").textContent = req.createdDate;
+
+  const confirmedRow = document.getElementById("modal-confirmed-row");
+  const confirmedValue = document.getElementById("modal-confirmed");
+
+  if (req.confirmedDate) {
+    confirmedRow.classList.remove("hidden");
+    confirmedValue.textContent = req.confirmedDate;
+  } else {
+    confirmedRow.classList.add("hidden");
+  }
+
+  const cancelBtn = document.getElementById("modal-cancel-action");
+  const cancelLabel = getCancelLabel(req.status);
+
+  document.getElementById("details-modal").classList.remove("hidden");
+  document.getElementById("details-modal").classList.add("flex");
+}
+
+function closeModal() {
+  activeModalId = null;
+  document.getElementById("details-modal").classList.add("hidden");
+  document.getElementById("details-modal").classList.remove("flex");
+}
+// 11. Cancel request
+
+let pendingCancelId = null;
+
+const cancelModal = document.getElementById("cancel-confirm-modal");
+const keepRequestBtn = document.getElementById("keep-request-btn");
+const confirmCancelBtn = document.getElementById("confirm-cancel-btn");
+const successModal = document.getElementById("cancel-success-modal");
+const successCloseBtn = document.getElementById("cancel-success-close");
+
+function openSuccessModal() {
+  successModal.classList.remove("hidden");
+  successModal.classList.add("flex");
+}
+
+function closeSuccessModal() {
+  successModal.classList.add("hidden");
+  successModal.classList.remove("flex");
+}
+
+successCloseBtn.addEventListener("click", closeSuccessModal);
+// Open confirmation modal
+function cancelRequest(requestId) {
+  pendingCancelId = requestId;
+
+  cancelModal.classList.remove("hidden");
+  cancelModal.classList.add("flex");
+}
+
+// Close confirmation modal
+function closeCancelModal() {
+  cancelModal.classList.add("hidden");
+  cancelModal.classList.remove("flex");
+  pendingCancelId = null;
+}
+
+// Keep request
+keepRequestBtn.addEventListener("click", closeCancelModal);
+
+// Confirm cancellation
+
+confirmCancelBtn.addEventListener("click", async () => {
+  if (!pendingCancelId) return;
+
+  const requestId = pendingCancelId;
+  confirmCancelBtn.disabled = true;
+
+  try {
+    const response = await fetch(
+      `http://localhost:3001/api/appointments/${requestId}/cancel`,
+      {
+        method: "PUT",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      },
+    );
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error || "Failed to cancel request.");
+    }
+
+    closeCancelModal();
+    await fetchRequests();
+    openSuccessModal();
+  } catch (error) {
+    console.error(error);
+    alert(error.message);
+  } finally {
+    confirmCancelBtn.disabled = false;
+  }
+});
+
+// 12. Table and card actions
+document.addEventListener("click", (event) => {
+  const actionBtn = event.target.closest("[data-action]");
+  if (!actionBtn) return;
+
+  const id = actionBtn.dataset.id;
+  const action = actionBtn.dataset.action;
+
+  if (action === "details") openModal(id);
+  if (action === "cancel") cancelRequest(id);
+});
+
+// 13. Filters
+document.querySelectorAll(".req-filter-tab").forEach((tab) => {
+  tab.addEventListener("click", () => {
+    activeFilter = tab.dataset.filter.toLowerCase();
+    isEmptyPreview = false;
+
+    const previewLabel = document.querySelector("#toggle-empty-preview span");
+
+    if (previewLabel) previewLabel.textContent = "Preview empty state";
+
+    document.querySelectorAll(".req-filter-tab").forEach((item) => {
+      const active = item === tab;
+
+      item.setAttribute("aria-selected", active ? "true" : "false");
+
+      item.classList.toggle("bg-secondary", active);
+      item.classList.toggle("text-on-secondary", active);
+      item.classList.toggle("text-on-surface-variant", !active);
+    });
+
+    render();
+  });
+});
+
+// 14. Empty state preview
+const emptyToggleBtn = document.getElementById("toggle-empty-preview");
+
+emptyToggleBtn?.addEventListener("click", () => {
+  isEmptyPreview = !isEmptyPreview;
+
+  const label = emptyToggleBtn.querySelector("span");
+  if (label) {
+    label.textContent = isEmptyPreview
+      ? "Show requests"
+      : "Preview empty state";
+  }
+
+  render();
+});
+
+// 15. Profile dropdown
 const profileMenuBtn = document.getElementById("profile-menu-btn");
 const profileDropdown = document.getElementById("profile-dropdown");
 
 profileMenuBtn?.addEventListener("click", () => {
-  profileDropdown?.classList.toggle("hidden");
+  const isHidden = profileDropdown.classList.contains("hidden");
+
+  profileDropdown.classList.toggle("hidden");
+  profileMenuBtn.setAttribute("aria-expanded", isHidden ? "true" : "false");
 });
 
-// Close dropdown when clicking outside
 document.addEventListener("click", (event) => {
   if (
     profileMenuBtn &&
@@ -44,23 +551,43 @@ document.addEventListener("click", (event) => {
     !profileDropdown.contains(event.target)
   ) {
     profileDropdown.classList.add("hidden");
+    profileMenuBtn.setAttribute("aria-expanded", "false");
   }
 });
 
-// 4. Mobile navigation
+// 16. Mobile navigation
 const mobileNavToggle = document.getElementById("mobile-nav-toggle");
 const mobileNav = document.getElementById("mobile-nav");
 
 mobileNavToggle?.addEventListener("click", () => {
-  mobileNav?.classList.toggle("hidden");
+  const isHidden = mobileNav.classList.contains("hidden");
+
+  mobileNav.classList.toggle("hidden");
+  mobileNavToggle.setAttribute("aria-expanded", isHidden ? "true" : "false");
 });
 
-// 5. Logout
+// 17. Logout
 const logoutBtn = document.getElementById("logout-btn");
 
 logoutBtn?.addEventListener("click", () => {
   localStorage.removeItem("token");
   localStorage.removeItem("user");
-
   window.location.href = "/login/";
 });
+
+// 18. Modal buttons
+document
+  .getElementById("close-modal-btn")
+  ?.addEventListener("click", closeModal);
+document
+  .getElementById("modal-done-btn")
+  ?.addEventListener("click", closeModal);
+
+document
+  .getElementById("modal-cancel-action")
+  ?.addEventListener("click", () => {
+    cancelRequest();
+  });
+
+// 19. Initial load
+fetchRequests();

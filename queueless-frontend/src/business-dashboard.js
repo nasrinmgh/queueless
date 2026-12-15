@@ -114,6 +114,10 @@ function setSection(section) {
   profilePanel.classList.toggle("hidden", section !== "profile");
   settingsPanel.classList.toggle("hidden", section !== "settings");
 
+  if (section === "profile") {
+    fetchBusinessProfile();
+  }
+
   // Apply request filter when navigating
   if (page.filter) {
     setRequestFilter(page.filter);
@@ -261,7 +265,16 @@ function escapeHTML(value = "") {
 }
 
 // Status badge
+
 function getBadge(status) {
+  const labels = {
+    pending: "pending",
+    confirmed: "confirmed",
+    waitlisted: "waitlisted",
+    rejected: "rejected",
+    cancelled: "cancelled",
+  };
+
   const styles = {
     pending: "bg-status-pending-container text-on-status-pending-container",
     confirmed:
@@ -273,12 +286,18 @@ function getBadge(status) {
       "bg-status-cancelled-container text-on-status-cancelled-container",
   };
 
-  const style = styles[status] || styles.pending;
-  const label = status.charAt(0).toUpperCase() + status.slice(1);
+  const dots = {
+    pending: "bg-status-pending",
+    confirmed: "bg-status-confirmed",
+    waitlisted: "bg-status-waitlisted",
+    rejected: "bg-status-rejected",
+    cancelled: "bg-status-cancelled",
+  };
 
   return `
-    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm ${style} border border-outline-variant font-label text-label-sm whitespace-nowrap">
-      ${label}
+    <span role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm ${styles[status]} border border-outline-variant font-label text-label-sm whitespace-nowrap">
+      <span class="w-1.5 h-1.5 rounded-full ${dots[status]}" aria-hidden="true"></span>
+      <span>${labels[status] || "Pending"}</span>
     </span>
   `;
 }
@@ -446,6 +465,222 @@ function renderRequests() {
   });
 }
 
+let openRequestId = null;
+
+// Show or hide confirmation date form
+function showConfirmScheduleBox(show) {
+  const box = document.getElementById("biz-confirm-schedule-box");
+  const actions = document.getElementById("biz-modal-actions");
+  const error = document.getElementById("biz-confirm-error");
+
+  error.classList.add("hidden");
+
+  box.classList.toggle("hidden", !show);
+  actions.classList.toggle("hidden", show);
+}
+
+// Open request details
+function openDetailModal(id, startInConfirmMode = false) {
+  const request = requests.find((r) => r.id === Number(id));
+
+  if (!request) return;
+
+  openRequestId = request.id;
+
+  document.getElementById("biz-modal-id").textContent = `REQ-${request.id}`;
+
+  document.getElementById("biz-modal-title").textContent =
+    request.customer_name || `Customer #${request.customer_id}`;
+
+  document.getElementById("biz-modal-badge").innerHTML = getBadge(
+    request.status,
+  );
+
+  document.getElementById("biz-modal-service").textContent =
+    request.service_type;
+
+  document.getElementById("biz-modal-notes").textContent =
+    request.description || "No additional notes.";
+
+  document.getElementById("biz-modal-preferred").textContent =
+    `${formatDate(request.preferred_date_from)} – ${formatDate(request.preferred_date_to)}`;
+
+  document.getElementById("biz-modal-submitted").textContent = formatDate(
+    request.created_at,
+  );
+
+  // Show assigned appointment if confirmed
+  const confirmedBox = document.getElementById("biz-modal-confirmed-box");
+
+  if (request.status === "confirmed" && request.appointment_at) {
+    confirmedBox.classList.remove("hidden");
+
+    document.getElementById("biz-modal-confirmed-slot").textContent = new Date(
+      request.appointment_at,
+    ).toLocaleString("en-GB");
+  } else {
+    confirmedBox.classList.add("hidden");
+  }
+
+  // Decision buttons
+  const decisionGroup = document.getElementById("biz-decision-group");
+  const confirmTrigger = document.getElementById("modal-confirm-trigger");
+  const waitlistTrigger = document.getElementById("modal-waitlist-trigger");
+  const rejectTrigger = document.getElementById("modal-reject-trigger");
+
+  if (request.status === "pending") {
+    decisionGroup.classList.remove("hidden");
+    confirmTrigger.classList.remove("hidden");
+    waitlistTrigger.classList.remove("hidden");
+    rejectTrigger.classList.remove("hidden");
+  } else if (request.status === "waitlisted") {
+    decisionGroup.classList.remove("hidden");
+    confirmTrigger.classList.remove("hidden");
+    waitlistTrigger.classList.add("hidden");
+    rejectTrigger.classList.remove("hidden");
+  } else {
+    decisionGroup.classList.add("hidden");
+  }
+
+  // Set preferred date range
+  const dateInput = document.getElementById("confirm-date-input");
+
+  const startDate = toLocalDateInput(request.preferred_date_from);
+  const endDate = toLocalDateInput(request.preferred_date_to);
+
+  dateInput.min = startDate;
+  dateInput.max = endDate;
+  dateInput.value = startDate;
+
+  document.getElementById("confirm-time-input").value = "10:00";
+
+  document.getElementById("biz-confirm-range-hint").textContent =
+    `${formatDate(request.preferred_date_from)} – ${formatDate(request.preferred_date_to)}`;
+
+  const canConfirm =
+    request.status === "pending" || request.status === "waitlisted";
+
+  showConfirmScheduleBox(canConfirm && startInConfirmMode);
+
+  document.getElementById("biz-detail-modal").classList.remove("hidden");
+}
+
+// Close modal
+function closeDetailModal() {
+  openRequestId = null;
+
+  showConfirmScheduleBox(false);
+
+  document.getElementById("biz-detail-modal").classList.add("hidden");
+}
+
+// Update request status through API
+async function updateRequestStatus(status, appointmentAt = null) {
+  if (!openRequestId) return;
+
+  try {
+    const response = await fetch(
+      `http://localhost:3001/api/appointments/${openRequestId}/status`,
+      {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          status,
+          appointment_at: appointmentAt,
+        }),
+      },
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || "Failed to update request");
+    }
+
+    closeDetailModal();
+
+    await fetchBusinessRequests();
+  } catch (error) {
+    console.error(error);
+    alert(error.message);
+  }
+}
+
+// Open modal from desktop and mobile request buttons
+document.addEventListener("click", (event) => {
+  const openButton = event.target.closest("[data-open-request]");
+  const quickButton = event.target.closest("[data-quick-confirm]");
+
+  if (openButton) {
+    openDetailModal(openButton.dataset.openRequest);
+  }
+
+  if (quickButton) {
+    openDetailModal(quickButton.dataset.quickConfirm, true);
+  }
+});
+
+// Confirm button opens date form
+document
+  .getElementById("modal-confirm-trigger")
+  .addEventListener("click", () => {
+    showConfirmScheduleBox(true);
+  });
+
+// Back button
+document
+  .getElementById("cancel-confirm-schedule")
+  .addEventListener("click", () => {
+    showConfirmScheduleBox(false);
+  });
+
+// Submit appointment date and time
+document
+  .getElementById("submit-confirm-schedule")
+  .addEventListener("click", () => {
+    const request = requests.find((r) => r.id === openRequestId);
+
+    if (!request) return;
+
+    const date = document.getElementById("confirm-date-input").value;
+    const time = document.getElementById("confirm-time-input").value;
+
+    const error = document.getElementById("biz-confirm-error");
+
+    const startDate = toLocalDateInput(request.preferred_date_from);
+    const endDate = toLocalDateInput(request.preferred_date_to);
+
+    if (!date || date < startDate || date > endDate || !time) {
+      error.classList.remove("hidden");
+      return;
+    }
+
+    error.classList.add("hidden");
+
+    const appointmentAt = new Date(`${date}T${time}`).toISOString();
+
+    updateRequestStatus("confirmed", appointmentAt);
+  });
+
+// Waitlist and Reject buttons
+document.querySelectorAll(".decision-btn").forEach((button) => {
+  button.addEventListener("click", () => {
+    updateRequestStatus(button.dataset.decision);
+  });
+});
+
+// Close modal buttons
+document
+  .getElementById("biz-close-modal")
+  .addEventListener("click", closeDetailModal);
+
+document
+  .getElementById("biz-modal-done")
+  .addEventListener("click", closeDetailModal);
+
 // Filter buttons
 function setRequestFilter(filter) {
   activeFilter = filter;
@@ -475,3 +710,151 @@ fetchBusinessRequests();
 // =====================================
 
 setSection("overview");
+
+// =====================================
+// Business Profile - API & Form
+// =====================================
+
+const profileFields = {
+  name: document.getElementById("input-biz-name"),
+  phone: document.getElementById("input-biz-phone"),
+  service_category: document.getElementById("input-biz-category"),
+  working_hours: document.getElementById("input-biz-hours"),
+  address: document.getElementById("input-biz-address"),
+  description: document.getElementById("input-biz-description"),
+};
+
+const profileView = {
+  name: document.getElementById("view-biz-name"),
+  phone: document.getElementById("view-biz-phone"),
+  service_category: document.getElementById("view-biz-category"),
+  working_hours: document.getElementById("view-biz-hours"),
+  address: document.getElementById("view-biz-address"),
+  description: document.getElementById("view-biz-description"),
+};
+
+const profileReadonly = document.getElementById("profile-readonly");
+const profileForm = document.getElementById("profile-edit-form");
+
+const editProfileBtn = document.getElementById("edit-profile-btn");
+const cancelProfileBtn = document.getElementById("cancel-profile-btn");
+
+// Load business profile
+async function fetchBusinessProfile() {
+  try {
+    const response = await fetch(
+      "http://localhost:3001/api/businesses/profile",
+      {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      },
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || "Failed to load profile");
+    }
+
+    // Update header
+    document.getElementById("header-biz-name").textContent =
+      result.name || "Business Name";
+
+    document.getElementById("header-biz-address").textContent = result.address
+      ? `· ${result.address}`
+      : "";
+
+    // Update profile menu
+    document.getElementById("owner-display-name").textContent =
+      result.name || "Business Name";
+
+    document.getElementById("owner-menu-name").textContent =
+      result.name || "Business Name";
+
+    document.getElementById("owner-menu-email").textContent =
+      result.email || "";
+
+    // Generate initials from business name
+    const initials = (result.name || "B")
+      .split(" ")
+      .filter(Boolean)
+      .slice(0, 2)
+      .map((word) => word[0].toUpperCase())
+      .join("");
+
+    document.getElementById("owner-initials").textContent = initials;
+
+    // Fill read-only view and edit form
+    Object.keys(profileFields).forEach((field) => {
+      const value = result[field] || "";
+
+      profileFields[field].value = value;
+      profileView[field].textContent = value || "-";
+    });
+  } catch (error) {
+    console.error(error);
+    alert(error.message);
+  }
+}
+
+// Show edit form
+editProfileBtn.addEventListener("click", () => {
+  profileReadonly.classList.add("hidden");
+  profileForm.classList.remove("hidden");
+});
+
+// Cancel editing
+cancelProfileBtn.addEventListener("click", () => {
+  profileForm.classList.add("hidden");
+  profileReadonly.classList.remove("hidden");
+
+  fetchBusinessProfile();
+});
+
+// Save profile changes
+profileForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const profileData = {};
+
+  Object.keys(profileFields).forEach((field) => {
+    const value = profileFields[field].value.trim();
+
+    profileData[field] = value || null;
+  });
+
+  try {
+    const response = await fetch(
+      "http://localhost:3001/api/businesses/profile",
+      {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(profileData),
+      },
+    );
+
+    const result = await response.json();
+
+    if (!response.ok) {
+      throw new Error(result.error || "Failed to update profile");
+    }
+
+    // Update displayed information
+    Object.keys(profileFields).forEach((field) => {
+      const value = result[field] || "";
+
+      profileFields[field].value = value;
+      profileView[field].textContent = value || "-";
+    });
+
+    profileForm.classList.add("hidden");
+    profileReadonly.classList.remove("hidden");
+  } catch (error) {
+    console.error(error);
+    alert(error.message);
+  }
+});

@@ -3,13 +3,18 @@ const router = express.Router();
 const pool = require("../config/db");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
+const authorizeRole = require("../middleware/authorizeRole");
+const { response } = require("../app");
+const authMiddleware = require("../middleware/authMiddleware");
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 // GET all businesses
 router.get("/", async (req, res) => {
   try {
-    const result = await pool.query("SELECT id, name FROM businesses");
+    const result = await pool.query(
+      `SELECT id, name, service_category, address, description, working_hours FROM businesses`,
+    );
 
     res.json(result.rows);
   } catch (error) {
@@ -156,5 +161,105 @@ router.post("/login", async (req, res) => {
     });
   }
 });
+
+// POST MORE INFOS FROM BUSINESS PROFILE
+
+router.put(
+  "/profile",
+  authMiddleware,
+  authorizeRole("business"),
+  async (req, res) => {
+    const businessId = req.user.id;
+
+    const {
+      name,
+      phone,
+      working_hours,
+      service_category,
+      address,
+      description,
+    } = req.body;
+
+    try {
+      const result = await pool.query(
+        `UPDATE businesses
+         SET
+         name = $1,
+           phone = $2,
+           working_hours = $3,
+           service_category = $4,
+           address = $5,
+           description = $6
+         WHERE id = $7
+         RETURNING *`,
+        [
+          name,
+          phone,
+          working_hours,
+          service_category,
+          address,
+          description,
+          businessId,
+        ],
+      );
+
+      if (result.rows.length === 0) {
+        return res.status(404).json({
+          error: "Business not found",
+        });
+      }
+
+      res.json(result.rows[0]);
+    } catch (error) {
+      console.error(error.message);
+
+      res.status(500).json({
+        error: "Server error",
+      });
+    }
+  },
+);
+
+// TO GET THE BUSINESS PROFILE INFO BY LIGGING IN
+
+router.get(
+  "/profile",
+  authMiddleware,
+  authorizeRole("business"),
+  async (req, res) => {
+    const businessId = req.user.id;
+
+    try {
+      const result = await pool.query(
+        `SELECT
+          id,
+          name,
+          email,
+          phone,
+          working_hours,
+          service_category,
+          address,
+          description
+        FROM businesses
+        WHERE id = $1`,
+        [businessId],
+      );
+
+      if (result.rows.length === 0) {
+        return res.status(404).json({
+          error: "Business not found",
+        });
+      }
+
+      res.json(result.rows[0]);
+    } catch (error) {
+      console.error(error.message);
+
+      res.status(500).json({
+        error: "Server error",
+      });
+    }
+  },
+);
 
 module.exports = router;

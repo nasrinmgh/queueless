@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Find a Business — QueueLess</title>
+    <link rel="stylesheet" href="/src/css/style.css" />
+    <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+        globalThis.tailwind = globalThis.tailwind || {};
+        globalThis.tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        'warm-ivory': '#F4F1EA',
+                        'charcoal': '#252A27',
+                        'muted-terracotta': '#A65D43',
+                        'soft-stone': '#DCD8CE',
+                        'primary': '#A65D43',
+                        'on-primary': '#FFFFFF',
+                        'primary-container': '#FFEDE8',
+                        'on-primary-container': '#390C00',
+                        'secondary': '#252A27',
+                        'on-secondary': '#FFFFFF',
+                        'surface': '#F4F1EA',
+                        'on-surface': '#252A27',
+                        'surface-container-low': '#FEFCF9',
+                        'surface-container': '#F5F0E6',
+                        'surface-container-high': '#E5E2DB',
+                        'on-surface-variant': '#434845',
+                        'outline': '#737874',
+                        'outline-variant': '#DCD8CE',
+                        'status-confirmed': '#005048',
+                        'on-status-confirmed': '#FFFFFF',
+                        'status-confirmed-container': '#EDF2ED',
+                        'on-status-confirmed-container': '#003732',
+                        'status-pending': '#603F33',
+                        'status-pending-container': '#F5F0E6',
+                        'on-status-pending-container': '#2E150B',
+                        'status-waitlisted': '#8A5A19',
+                        'status-waitlisted-container': '#FBF5EA',
+                        'on-status-waitlisted-container': '#4A2E07',
+                        'status-rejected': '#8C2D2D',
+                        'status-rejected-container': '#F9EDED',
+                        'on-status-rejected-container': '#4A1414',
+                        'status-cancelled': '#5A605C',
+                        'status-cancelled-container': '#ECEAE4',
+                        'on-status-cancelled-container': '#3B3F3C',
+                    },
+                    borderRadius: {
+                        'none': '0px',
+                        'sm': '2px',
+                        'DEFAULT': '4px',
+                        'md': '6px',
+                        'full': '9999px',
+                    },
+                    spacing: {
+                        'gutter-xs': '4px',
+                        'gutter-sm': '8px',
+                        'gutter-md': '16px',
+                        'gutter-lg': '24px',
+                        'gutter-xl': '32px',
+                        'section': '64px',
+                        'page-margin': '24px',
+                    },
+                    fontFamily: {
+                        'display': ['"Playfair"', 'sans-serif'],
+                        'headline': ['"Playfair"', 'sans-serif'],
+                        'title': ['"Poppins"', 'sans-serif'],
+                        'body': ['"Poppins"', 'sans-serif'],
+                        'label': ['"Poppins"', 'sans-serif'],
+                        'mono': ['"Source Code Pro"', 'monospace'],
+                    },
+                    fontSize: {
+                        'display-lg': ['56px', { lineHeight: '62px', letterSpacing: '-0.5px', fontWeight: '500' }],
+                        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.25px', fontWeight: '500' }],
+                        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.25px', fontWeight: '500' }],
+                        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.15px', fontWeight: '500' }],
+                        'headline-md': ['24px', { lineHeight: '30px', fontWeight: '500' }],
+                        'title-lg': ['18px', { lineHeight: '26px', fontWeight: '500' }],
+                        'title-md': ['15px', { lineHeight: '22px', fontWeight: '600' }],
+                        'body-lg': ['16px', { lineHeight: '26px', fontWeight: '400' }],
+                        'body-md': ['14px', { lineHeight: '22px', fontWeight: '400' }],
+                        'label-lg': ['14px', { lineHeight: '20px', fontWeight: '500' }],
+                        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '500' }],
+                        'mono-sm': ['12px', { lineHeight: '16px', fontWeight: '500' }],
+                    },
+                    transitionDuration: {
+                        'state-change': '150ms',
+                        'surface-enter': '220ms',
+                    },
+                    transitionDelay: {
+                        'state-change': '0ms',
+                        'surface-enter': '0ms',
+                    },
+                    transitionTimingFunction: {
+                        'state-change': 'ease-out',
+                        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+                    },
+                },
+            },
+        };
+        if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+    </script>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Playfair:wght@400;500;600&amp;family=Poppins:wght@400;500;600&amp;family=Source+Code+Pro:wght@400;500&amp;display=swap"
+        rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block"
+        rel="stylesheet">
+    <style>
+        .material-symbols-outlined {
+            display: inline-block;
+            width: 1em;
+            height: 1em;
+            line-height: 1 !important;
+            box-sizing: content-box;
+            overflow: hidden;
+            white-space: nowrap;
+            direction: ltr;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+
+<body
+    class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+    <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+
+        <!-- Top Navigation Bar (Shared Customer Shell) -->
+        <header class="border-b border-outline-variant bg-surface">
+            <div
+                class="max-w-[1200px] mx-auto px-gutter-md md:px-gutter-xl h-20 flex items-center justify-between gap-gutter-md">
+                <div class="flex items-center gap-gutter-xl">
+                    <a href="../landing-desktop/QueueLessLandingDesktop.html"
+                        class="inline-flex items-center gap-2.5 text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"
+                            class="text-primary">
+                            <rect x="3" y="4" width="18" height="3" fill="currentColor"></rect>
+                            <rect x="3" y="10.5" width="12" height="3" fill="#252A27"></rect>
+                            <rect x="3" y="17" width="18" height="3" fill="#252A27"></rect>
+                        </svg>
+                        <span class="font-headline text-headline-md tracking-tight"
+                            data-design-text-token="headline-md">QueueLess</span>
+                    </a>
+
+                    <nav aria-label="Primary" class="hidden md:flex items-center gap-gutter-lg">
+                        <a href="../customer-dashboard/"
+                            class="font-label text-label-lg text-on-surface-variant hover:text-on-surface py-1 transition-colors duration-state-change">
+                            <span data-design-text-token="label-lg">Dashboard</span>
+                        </a>
+                        <a href="#" aria-current="page"
+                            class="font-label text-label-lg text-on-surface border-b-2 border-primary py-1">
+                            <span data-design-text-token="label-lg">Find a Business</span>
+                        </a>
+                    </nav>
+                </div>
+
+                <!-- Customer Profile & Mobile Menu -->
+                <div class="flex items-center gap-gutter-sm">
+                    <div class="relative">
+                        <button id="profile-menu-btn" type="button" aria-expanded="false" aria-haspopup="true"
+                            class="inline-flex items-center gap-2 px-3 py-2 rounded border border-outline-variant bg-surface-container-low text-on-surface hover:bg-surface-container transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+                            <span
+                                class="w-6 h-6 rounded-full bg-surface-container-high text-on-surface font-mono text-mono-sm inline-flex items-center justify-center"
+                                aria-hidden="true">CL</span>
+                            <span class="hidden sm:inline font-label text-label-lg text-on-surface"
+                                data-design-text-token="label-lg">Clara Lindqvist</span>
+                            <span class="material-symbols-outlined text-[18px] text-on-surface-variant"
+                                aria-hidden="true">expand_more</span>
+                        </button>
+                    </div>
+
+                    <button id="mobile-nav-toggle" data-component-id="button-icon" data-component-type="button"
+                        data-component-variant="icon" type="button" aria-label="Toggle navigation menu"
+                        aria-expanded="false"
+                        class="md:hidden inline-flex items-center justify-center w-10 h-10 bg-surface-container-low text-on-surface border border-outline-variant rounded transition-colors duration-state-change hover:bg-surface-container-high">
+                        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="flex-1">
+            <div
+                class="max-w-[1200px] mx-auto px-gutter-md md:px-gutter-xl py-gutter-xl md:py-12 flex flex-col gap-gutter-xl">
+
+                <!-- Page Introduction -->
+                <section class="flex flex-col gap-gutter-xs pb-gutter-lg border-b border-outline-variant">
+                    <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance"
+                        data-design-text-token="headline-lg">
+                        Find a Business
+                    </h1>
+                    <p class="font-body text-body-lg text-on-surface-variant text-pretty max-w-prose"
+                        data-design-text-token="body-lg">
+                        Browse local businesses and find the right service for your needs.
+                    </p>
+                </section>
+                <!-- Businesses Grid -->
+                <section id="businesses-grid" aria-label="Registered businesses"
+                    class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-gutter-lg items-stretch">
+                </section>
+
+                <!-- Empty State -->
+                <section id="empty-state" class="hidden border-t border-outline-variant pt-gutter-lg">
+
+                    <div
+                        class="bg-surface-container-low border border-outline-variant rounded px-gutter-lg py-12 flex flex-col items-center text-center gap-gutter-sm">
+
+                        <span
+                            class="w-11 h-11 rounded border border-outline-variant bg-surface-container inline-flex items-center justify-center text-on-surface-variant">
+                            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">
+                                storefront
+                            </span>
+                        </span>
+
+                        <p class="font-body text-body-lg text-on-surface">
+                            No businesses available yet.
+                        </p>
+
+                    </div>
+                </section>
+
+            </div>
+        </main>
+
+        <!-- Minimal Footer (Shared Customer Shell) -->
+        <footer class="border-t border-outline-variant bg-surface">
+            <div
+                class="max-w-[1200px] mx-auto px-gutter-md md:px-gutter-xl py-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
+                <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">© 2026
+                    QueueLess GmbH · Berlin</span>
+                <div class="flex items-center gap-gutter-lg">
+                    <a href="#privacy" class="font-label text-label-sm text-on-surface-variant hover:text-on-surface">
+                        <span data-design-text-token="label-sm">Privacy</span>
+                    </a>
+                    <a href="#terms" class="font-label text-label-sm text-on-surface-variant hover:text-on-surface">
+                        <span data-design-text-token="label-sm">Terms</span>
+                    </a>
+                </div>
+            </div>
+        </footer>
+
+    </div>
+
+    <script type="module" src="/src/js/businesses.js"></script>
+</body>
+
+</html>

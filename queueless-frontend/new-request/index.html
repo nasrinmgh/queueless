@@ -36,7 +36,7 @@
             <div
                 class="max-w-[1200px] mx-auto px-gutter-md md:px-gutter-xl h-20 flex items-center justify-between gap-gutter-md">
                 <div class="flex items-center gap-gutter-xl">
-                    <a href="../landing-desktop/QueueLessLandingDesktop.html"
+                    <a href="/"
                         class="inline-flex items-center gap-2.5 text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"
                             class="text-primary">
@@ -49,32 +49,60 @@
                     </a>
 
                     <nav aria-label="Primary" class="hidden md:flex items-center gap-gutter-lg">
-                        <a href="../customer-dashboard/QueueLessCustomerDashboard.html"
+                        <a href="/customer-dashboard/"
                             class="font-label text-label-lg text-on-surface-variant hover:text-on-surface py-1 transition-colors duration-state-change">
                             <span data-design-text-token="label-lg">Dashboard</span>
                         </a>
-                        <a href="../businesses-list/QueueLessBusinessesList.html"
+                        <a href="/businesses/"
                             class="font-label text-label-lg text-on-surface-variant hover:text-on-surface py-1 transition-colors duration-state-change">
                             <span data-design-text-token="label-lg">Find a Business</span>
                         </a>
                     </nav>
                 </div>
 
-                <!-- Customer Profile & Mobile Menu -->
-                <div class="flex items-center gap-gutter-sm">
-                    <button type="button"
-                        class="inline-flex items-center gap-2 px-3 py-2 rounded border border-outline-variant bg-surface-container-low text-on-surface">
-                        <span
-                            class="w-6 h-6 rounded-full bg-surface-container-high text-on-surface font-mono text-mono-sm inline-flex items-center justify-center"
-                            aria-hidden="true">CL</span>
-                        <span class="hidden sm:inline font-label text-label-lg text-on-surface"
-                            data-design-text-token="label-lg">Clara Lindqvist</span>
-                        <span class="material-symbols-outlined text-[18px] text-on-surface-variant"
-                            aria-hidden="true">expand_more</span>
-                    </button>
 
-                    <button id="mobile-nav-toggle" data-component-id="button-icon" data-component-type="button"
-                        data-component-variant="icon" type="button" aria-label="Toggle navigation menu"
+                <!-- Profile Menu -->
+                <div class="flex items-center gap-gutter-sm">
+                    <div class="relative">
+
+                        <button id="profile-menu-btn" type="button" aria-expanded="false" aria-haspopup="true"
+                            class="inline-flex items-center gap-2 px-3 py-2 rounded border border-outline-variant bg-surface-container-low text-on-surface hover:bg-surface-container transition-colors">
+
+                            <span id="customer-initials"
+                                class="w-6 h-6 rounded-full bg-surface-container-high text-on-surface font-mono text-mono-sm inline-flex items-center justify-center"
+                                aria-hidden="true">--</span>
+
+                            <span id="customer-name" class="hidden sm:inline font-label text-label-lg text-on-surface">
+                                Customer
+                            </span>
+
+                            <span class="material-symbols-outlined text-[18px] text-on-surface-variant"
+                                aria-hidden="true">expand_more</span>
+                        </button>
+
+                        <div id="profile-dropdown" role="menu"
+                            class="hidden absolute right-0 mt-2 w-48 bg-surface-container-low border border-outline-variant rounded py-1 z-20">
+
+                            <div class="px-3 py-2 border-b border-outline-variant sm:hidden">
+                                <p id="mobile-profile-name" class="font-label text-label-sm text-on-surface">
+                                    Customer
+                                </p>
+                            </div>
+
+                            <a href="#" role="menuitem"
+                                class="block px-3 py-2 font-body text-body-md text-on-surface hover:bg-surface-container">
+                                My Profile
+                            </a>
+                            <div class="border-t border-outline-variant my-1"></div>
+
+                            <button id="logout-btn" type="button" role="menuitem"
+                                class="w-full text-left px-3 py-2 font-body text-body-md text-status-pending hover:bg-surface-container">
+                                Log out
+                            </button>
+                        </div>
+                    </div>
+                    <!-- Mobile Menu Button -->
+                    <button id="mobile-nav-toggle" type="button" aria-label="Toggle navigation menu"
                         aria-expanded="false"
                         class="md:hidden inline-flex items-center justify-center w-10 h-10 bg-surface-container-low text-on-surface border border-outline-variant rounded transition-colors duration-state-change hover:bg-surface-container-high">
                         <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
@@ -86,17 +114,18 @@
             <nav id="mobile-nav" aria-label="Mobile navigation"
                 class="hidden md:hidden border-t border-outline-variant bg-surface-container-low px-gutter-md py-gutter-md">
                 <div class="flex flex-col gap-gutter-sm">
-                    <a href="../customer-dashboard/QueueLessCustomerDashboard.html"
+                    <a href="/customer-dashboard/"
                         class="py-2 font-label text-label-lg text-on-surface-variant border-b border-outline-variant">
-                        <span data-design-text-token="label-lg">Dashboard</span>
+                        <span>Dashboard</span>
                     </a>
-                    <a href="../businesses-list/QueueLessBusinessesList.html"
-                        class="py-2 font-label text-label-lg text-on-surface-variant">
-                        <span data-design-text-token="label-lg">Find a Business</span>
+
+                    <a href="/businesses/" class="py-2 font-label text-label-lg text-on-surface-variant">
+                        <span>Find a Business</span>
                     </a>
                 </div>
             </nav>
         </header>
+
 
         <!-- Main Content -->
         <main class="flex-1">
@@ -105,7 +134,7 @@
 
                 <!-- Back Link -->
                 <div>
-                    <a href="../businesses-list/QueueLessBusinessesList.html"
+                    <a href="/businesses/"
                         class="inline-flex items-center gap-1.5 font-label text-label-sm text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
                         <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
                         <span data-design-text-token="label-sm">Back to businesses</span>
@@ -212,7 +241,6 @@
                                             Preferred start date
                                         </label>
                                         <input id="req-start-date" name="startDate" type="date" required
-                                            value="2026-12-16"
                                             class="w-full bg-surface border border-outline-variant rounded px-3.5 py-2.5 font-mono text-mono-sm text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
                                     </div>
 
@@ -221,16 +249,15 @@
                                             data-design-text-token="label-sm">
                                             Preferred end date
                                         </label>
-                                        <input id="req-end-date" name="endDate" type="date" required value="2026-12-19"
+                                        <input id="req-end-date" name="endDate" type="date" required
                                             class="w-full bg-surface border border-outline-variant rounded px-3.5 py-2.5 font-mono text-mono-sm text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
                                     </div>
                                 </div>
 
                                 <div
                                     class="pt-gutter-md border-t border-outline-variant flex flex-wrap items-center justify-end gap-gutter-sm">
-                                    <a href="../businesses-list/QueueLessBusinessesList.html"
-                                        data-component-id="button-secondary" data-component-type="button"
-                                        data-component-variant="secondary"
+                                    <a href="/businesses/" data-component-id="button-secondary"
+                                        data-component-type="button" data-component-variant="secondary"
                                         class="px-gutter-lg py-2.5 rounded border border-outline-variant bg-surface text-on-surface font-label text-label-lg hover:bg-surface-container transition-colors duration-state-change">
                                         <span data-design-text-token="label-lg">Cancel</span>
                                     </a>
@@ -280,13 +307,19 @@
                                 </div>
                             </div>
 
-                            <div class="pt-gutter-md border-t border-outline-variant flex items-center justify-end">
-                                <a href="../customer-dashboard/QueueLessCustomerDashboard.html"
-                                    data-component-id="button-primary" data-component-type="button"
-                                    data-component-variant="primary"
+                            <div
+                                class="pt-gutter-md border-t border-outline-variant flex flex-wrap items-center justify-end gap-gutter-sm">
+
+                                <button id="submit-another-request-btn" type="button"
+                                    class="px-gutter-lg py-2.5 rounded border border-outline-variant bg-surface text-on-surface font-label text-label-lg hover:bg-surface-container transition-colors duration-state-change">
+                                    Submit Another Request
+                                </button>
+
+                                <a href="/customer-dashboard/"
                                     class="inline-flex items-center justify-center bg-primary text-on-primary px-gutter-lg py-2.5 rounded font-label text-label-lg hover:bg-secondary transition-colors duration-state-change">
                                     <span data-design-text-token="label-lg">View in Dashboard</span>
                                 </a>
+
                             </div>
                         </article>
                     </section>
@@ -300,7 +333,7 @@
             <div
                 class="max-w-[1200px] mx-auto px-gutter-md md:px-gutter-xl py-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
                 <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">© 2026
-                    QueueLess GmbH · Berlin</span>
+                    QueueLess</span>
                 <div class="flex items-center gap-gutter-lg">
                     <a href="#privacy" class="font-label text-label-sm text-on-surface-variant hover:text-on-surface">
                         <span data-design-text-token="label-sm">Privacy</span>

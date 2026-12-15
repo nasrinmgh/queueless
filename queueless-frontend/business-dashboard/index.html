@@ -132,9 +132,10 @@
                     </button>
 
                     <div class="flex items-center gap-2 min-w-0">
-                        <span class="font-title text-title-md text-on-surface truncate"
+                        <span id="header-biz-name" class="font-title text-title-md text-on-surface truncate"
                             data-design-text-token="title-md">Fahrradwerkstatt Nord</span>
-                        <span class="hidden sm:inline font-mono text-mono-sm text-on-surface-variant"
+                        <span id="header-biz-address"
+                            class="hidden sm:inline font-mono text-mono-sm text-on-surface-variant"
                             data-design-text-token="mono-sm">· Berlin</span>
                     </div>
                 </div>
@@ -143,10 +144,10 @@
                 <div class="relative shrink-0">
                     <button id="owner-profile-btn" type="button" aria-expanded="false" aria-haspopup="true"
                         class="inline-flex items-center gap-2 px-3 py-1.5 rounded border border-outline-variant bg-surface-container-low text-on-surface hover:bg-surface-container transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
-                        <span
+                        <span id="owner-initials"
                             class="w-6 h-6 rounded-full bg-secondary text-on-secondary font-mono text-mono-sm inline-flex items-center justify-center"
-                            aria-hidden="true">HB</span>
-                        <span class="hidden sm:inline font-label text-label-sm text-on-surface"
+                            aria-hidden="true">FN</span>
+                        <span id="owner-display-name" class="hidden sm:inline font-label text-label-sm text-on-surface"
                             data-design-text-token="label-sm">Henrik Becker</span>
                         <span class="material-symbols-outlined text-[18px] text-on-surface-variant"
                             aria-hidden="true">expand_more</span>
@@ -155,10 +156,11 @@
                     <div id="owner-profile-menu" role="menu"
                         class="hidden absolute right-0 mt-2 w-48 bg-surface-container-low border border-outline-variant rounded py-1 z-20">
                         <div class="px-3 py-2 border-b border-outline-variant">
-                            <p class="font-label text-label-sm text-on-surface" data-design-text-token="label-sm">Henrik
+                            <p id="owner-menu-name" class="font-label text-label-sm text-on-surface"
+                                data-design-text-token="label-sm">Henrik
                                 Becker</p>
-                            <p class="font-mono text-mono-sm text-on-surface-variant truncate"
-                                data-design-text-token="mono-sm">Owner</p>
+                            <p id="owner-menu-email" class="font-mono text-mono-sm text-on-surface-variant truncate"
+                                data-design-text-token="mono-sm">example@email.com</p>
                         </div>
                         <button type="button" data-nav-shortcut="profile" role="menuitem"
                             class="w-full text-left px-3 py-2 font-body text-body-md text-on-surface hover:bg-surface-container">

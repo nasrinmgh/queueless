@@ -31,6 +31,33 @@ router.post(
         });
       }
 
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      const startDate = new Date(`${preferred_date_from}T00:00:00`);
+      const endDate = new Date(`${preferred_date_to}T00:00:00`);
+
+      if (
+        Number.isNaN(startDate.getTime()) ||
+        Number.isNaN(endDate.getTime())
+      ) {
+        return res.status(400).json({
+          error: "Invalid date format",
+        });
+      }
+
+      if (startDate < today) {
+        return res.status(400).json({
+          error: "Preferred start date cannot be in the past",
+        });
+      }
+
+      if (endDate < startDate) {
+        return res.status(400).json({
+          error: "Preferred end date must be on or after the start date",
+        });
+      }
+
       const result = await pool.query(
         `INSERT INTO appointment_requests
    (
@@ -110,6 +137,8 @@ router.get("/", async (req, res) => {
 });
 */
 // GET CUSTOMER REQUESTS
+
+// GET CUSTOMER REQUESTS
 router.get(
   "/my-requests",
   authMiddleware,
@@ -117,9 +146,14 @@ router.get(
   async (req, res) => {
     try {
       const result = await pool.query(
-        `SELECT *
-   FROM appointment_requests
-   WHERE customer_id = $1`,
+        `SELECT
+          ar.*,
+          b.name AS business_name,
+          b.address AS business_address
+         FROM appointment_requests ar
+         JOIN businesses b ON ar.business_id = b.id
+         WHERE ar.customer_id = $1
+         ORDER BY ar.created_at DESC`,
         [req.user.id],
       );
 
@@ -250,4 +284,43 @@ router.put(
   },
 );
 
+// CANCEL A REQUEST
+router.put(
+  "/:id/cancel",
+  authMiddleware,
+  authorizeRole("customer"),
+  async (req, res) => {
+    const customerId = req.user.id;
+    const requestId = req.params.id;
+
+    try {
+      const result = await pool.query(
+        `UPDATE appointment_requests
+         SET status = 'cancelled',
+             updated_at = NOW()
+         WHERE id = $1
+           AND customer_id = $2
+           AND status IN ('pending', 'confirmed', 'waitlisted')
+         RETURNING *`,
+        [requestId, customerId],
+      );
+
+      if (result.rows.length === 0) {
+        return res.status(404).json({
+          error: "Request not found or cannot be cancelled.",
+        });
+      }
+
+      res.status(200).json({
+        message: "Request cancelled successfully.",
+        request: result.rows[0],
+      });
+    } catch (error) {
+      console.error(error.message);
+      res.status(500).json({
+        error: "Server error",
+      });
+    }
+  },
+);
 module.exports = router;
