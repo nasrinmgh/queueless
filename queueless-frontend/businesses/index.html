@@ -133,17 +133,18 @@
             <div
                 class="max-w-[1200px] mx-auto px-gutter-md md:px-gutter-xl h-20 flex items-center justify-between gap-gutter-md">
                 <div class="flex items-center gap-gutter-xl">
-                    <a href="../landing-desktop/QueueLessLandingDesktop.html"
-                        class="inline-flex items-center gap-2.5 text-on-surface focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"
-                            class="text-primary">
-                            <rect x="3" y="4" width="18" height="3" fill="currentColor"></rect>
-                            <rect x="3" y="10.5" width="12" height="3" fill="#252A27"></rect>
-                            <rect x="3" y="17" width="18" height="3" fill="#252A27"></rect>
-                        </svg>
-                        <span class="font-headline text-headline-md tracking-tight"
-                            data-design-text-token="headline-md">QueueLess</span>
+                    <a href="/" class="flex justify-around items-center gap-3 text-2xl font-bold text-charcoal">
+                        <span class="text-terracotta">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"
+                                class="text-primary">
+                                <rect x="3" y="4" width="18" height="3" fill="currentColor"></rect>
+                                <rect x="3" y="10.5" width="12" height="3" fill="#252A27"></rect>
+                                <rect x="3" y="17" width="18" height="3" fill="#252A27"></rect>
+                            </svg>
+                        </span>
+                        <span class="font-headline text-title-xxlg text-on-surface">QueueLess</span>
                     </a>
+
 
                     <nav aria-label="Primary" class="hidden md:flex items-center gap-gutter-lg">
                         <a href="../customer-dashboard/"
@@ -157,29 +158,90 @@
                     </nav>
                 </div>
 
-                <!-- Customer Profile & Mobile Menu -->
+
+                <!-- Profile Menu -->
                 <div class="flex items-center gap-gutter-sm">
+
                     <div class="relative">
+
                         <button id="profile-menu-btn" type="button" aria-expanded="false" aria-haspopup="true"
-                            class="inline-flex items-center gap-2 px-3 py-2 rounded border border-outline-variant bg-surface-container-low text-on-surface hover:bg-surface-container transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
-                            <span
+                            class="inline-flex items-center gap-2 px-3 py-2 rounded border border-outline-variant bg-surface-container-low text-on-surface hover:bg-surface-container transition-colors">
+
+                            <span id="profile-initials"
                                 class="w-6 h-6 rounded-full bg-surface-container-high text-on-surface font-mono text-mono-sm inline-flex items-center justify-center"
-                                aria-hidden="true">CL</span>
-                            <span class="hidden sm:inline font-label text-label-lg text-on-surface"
-                                data-design-text-token="label-lg">Clara Lindqvist</span>
-                            <span class="material-symbols-outlined text-[18px] text-on-surface-variant"
-                                aria-hidden="true">expand_more</span>
+                                aria-hidden="true">
+                                --
+                            </span>
+
+                            <span id="profile-name" class="hidden sm:inline font-label text-label-lg text-on-surface">
+                                Customer
+                            </span>
+
+                            <span class="material-symbols-outlined text-[18px] text-on-surface-variant">
+                                expand_more
+                            </span>
                         </button>
+
+                        <div id="profile-dropdown" role="menu"
+                            class="hidden absolute right-0 mt-2 w-48 bg-surface-container-low border border-outline-variant rounded py-1 z-20">
+
+                            <div class="px-3 py-2 border-b border-outline-variant sm:hidden">
+                                <p id="mobile-profile-name" class="font-label text-label-sm text-on-surface">
+                                    Customer
+                                </p>
+                            </div>
+
+                            <a href="#" role="menuitem"
+                                class="block px-3 py-2 font-body text-body-md text-on-surface hover:bg-surface-container">
+                                My Profile
+                            </a>
+
+                            <div class="border-t border-outline-variant my-1"></div>
+
+                            <button id="logout-btn" type="button" role="menuitem"
+                                class="w-full text-left px-3 py-2 font-body text-body-md text-status-pending hover:bg-surface-container">
+                                Log out
+                            </button>
+                        </div>
                     </div>
 
-                    <button id="mobile-nav-toggle" data-component-id="button-icon" data-component-type="button"
-                        data-component-variant="icon" type="button" aria-label="Toggle navigation menu"
+                    <!-- Mobile Menu Button -->
+                    <button id="mobile-nav-toggle" type="button" aria-label="Toggle navigation menu"
                         aria-expanded="false"
-                        class="md:hidden inline-flex items-center justify-center w-10 h-10 bg-surface-container-low text-on-surface border border-outline-variant rounded transition-colors duration-state-change hover:bg-surface-container-high">
-                        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">menu</span>
+                        class="md:hidden inline-flex items-center justify-center w-10 h-10 bg-surface-container-low text-on-surface border border-outline-variant rounded hover:bg-surface-container-high">
+                        <span class="material-symbols-outlined text-[20px]">
+                            menu
+                        </span>
                     </button>
+
                 </div>
+
             </div>
+            <!-- Mobile Navigation -->
+            <nav id="mobile-nav" aria-label="Mobile navigation"
+                class="hidden md:hidden border-t border-outline-variant bg-surface-container-low px-gutter-md py-gutter-md">
+
+                <div class="flex flex-col gap-gutter-sm">
+
+                    <a href="/customer-dashboard/"
+                        class="py-2 font-label text-label-lg text-on-surface border-b border-outline-variant">
+                        Dashboard
+                    </a>
+
+                    <a href="#" class="py-2 font-label text-label-lg text-on-surface border-b border-outline-variant">
+                        My Profile
+                    </a>
+
+                    <button id="mobile-logout-btn" type="button"
+                        class="py-2 text-left font-label text-label-lg text-status-pending">
+                        Log out
+                    </button>
+
+                </div>
+            </nav>
+
+        </header>
+
         </header>
 
         <!-- Main Content -->
@@ -204,21 +266,18 @@
                 </section>
 
                 <!-- Empty State -->
-                <section id="empty-state" class="hidden border-t border-outline-variant pt-gutter-lg">
+                <section id="empty-state"
+                    class="hidden bg-surface-container-low border border-outline-variant rounded px-gutter-lg py-12">
 
-                    <div
-                        class="bg-surface-container-low border border-outline-variant rounded px-gutter-lg py-12 flex flex-col items-center text-center gap-gutter-sm">
+                    <div class="flex flex-col items-center text-center gap-gutter-md">
 
-                        <span
-                            class="w-11 h-11 rounded border border-outline-variant bg-surface-container inline-flex items-center justify-center text-on-surface-variant">
-                            <span class="material-symbols-outlined text-[20px]" aria-hidden="true">
-                                storefront
-                            </span>
+                        <span class="material-symbols-outlined text-[40px] text-on-surface-variant">
+                            storefront
                         </span>
 
-                        <p class="font-body text-body-lg text-on-surface">
+                        <h3 class="font-headline text-headline-md text-on-surface">
                             No businesses available yet.
-                        </p>
+                        </h3>
 
                     </div>
                 </section>

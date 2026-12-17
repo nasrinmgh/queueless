@@ -69,6 +69,20 @@ const pageContent = {
 };
 
 // =====================================
+// Handle Session Expires
+// =====================================
+
+function handleSessionExpired() {
+  localStorage.removeItem("token");
+  localStorage.removeItem("user");
+
+  const modal = document.getElementById("session-expired-modal");
+
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
+}
+
+// =====================================
 // Change Active Navigation
 // =====================================
 
@@ -224,18 +238,24 @@ let requests = [];
 let activeFilter = "all";
 let activeSection = "overview";
 
-// Get authentication token
+// Authentication
 const token = localStorage.getItem("token");
+const user = JSON.parse(localStorage.getItem("user") || "null");
+
+if (!token || !user || user.role !== "business") {
+  window.location.href = "/login/";
+}
 
 // Convert API date to local date
 function formatDate(dateValue) {
-  if (!dateValue) return "-";
+  if (!dateValue) return "—";
 
-  return new Date(dateValue).toLocaleDateString("en-GB", {
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Berlin",
     day: "2-digit",
     month: "short",
     year: "numeric",
-  });
+  }).format(new Date(dateValue));
 }
 
 // Convert API date to YYYY-MM-DD for date inputs
@@ -314,13 +334,17 @@ async function fetchBusinessRequests() {
       },
     );
 
+    if (!response) return;
+
     if (!response.ok) {
       throw new Error("Failed to load business requests");
     }
 
     requests = await response.json();
 
-    renderRequests();
+    if (requests) {
+      renderRequests();
+    }
   } catch (error) {
     console.error(error);
   }
@@ -377,6 +401,29 @@ function renderRequests() {
   tbody.innerHTML = "";
   mobileList.innerHTML = "";
 
+  if (filteredRequests.length === 0) {
+    const emptyMessage =
+      requests.length === 0
+        ? "No requests yet."
+        : "No requests match this filter.";
+
+    tbody.innerHTML = `
+    <tr>
+      <td colspan="6" class="px-gutter-md py-10 text-center font-body text-body-md text-on-surface-variant">
+        ${emptyMessage}
+      </td>
+    </tr>
+  `;
+
+    mobileList.innerHTML = `
+    <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-lg text-center font-body text-body-md text-on-surface-variant">
+      ${emptyMessage}
+    </div>
+  `;
+
+    return;
+  }
+
   filteredRequests.forEach((request) => {
     const id = request.id;
     const customer = escapeHTML(
@@ -390,23 +437,23 @@ function renderRequests() {
     // Desktop row
     tbody.innerHTML += `
       <tr class="${isPending ? "bg-surface-container/60" : ""} hover:bg-surface-container transition-colors duration-state-change">
-        <td class="px-gutter-lg py-3.5 font-title text-title-md text-on-surface whitespace-nowrap">
+        <td class="px-gutter-lg py-4 font-title text-title-md text-on-surface whitespace-nowrap">
           ${customer}
         </td>
 
-        <td class="px-gutter-md py-3.5 font-body text-body-md text-on-surface-variant max-w-[240px]">
+        <td class="px-gutter-md py-4 font-body text-body-md text-on-surface-variant max-w-[240px]">
           ${service}
         </td>
 
-        <td class="px-gutter-md py-3.5 font-mono text-mono-sm text-on-surface">
+        <td class="px-gutter-md py-4 font-mono text-mono-sm text-on-surface">
           ${preferredDate}
         </td>
 
-        <td class="px-gutter-md py-3.5 font-mono text-mono-sm text-on-surface-variant">
+        <td class="px-gutter-md py-4 font-mono text-mono-sm text-on-surface-variant">
           ${submitted}
         </td>
 
-        <td class="px-gutter-md py-3.5">
+        <td class="px-gutter-md py-4">
           ${getBadge(request.status)}
         </td>
 
@@ -596,6 +643,11 @@ async function updateRequestStatus(status, appointmentAt = null) {
 
     const result = await response.json();
 
+    if (response.status === 401) {
+      handleSessionExpired();
+      return;
+    }
+
     if (!response.ok) {
       throw new Error(result.error || "Failed to update request");
     }
@@ -605,7 +657,7 @@ async function updateRequestStatus(status, appointmentAt = null) {
     await fetchBusinessRequests();
   } catch (error) {
     console.error(error);
-    alert(error.message);
+    // alert(error.message);
   }
 }
 
@@ -706,6 +758,22 @@ document.querySelectorAll(".biz-filter-tab").forEach((tab) => {
 fetchBusinessRequests();
 
 // =====================================
+// Logout
+// =====================================
+
+const logoutBtn = document.getElementById("logout-btn");
+const mobileLogoutBtn = document.getElementById("mobile-logout-btn");
+
+function logout() {
+  localStorage.removeItem("token");
+  localStorage.removeItem("user");
+
+  window.location.href = "/login/";
+}
+
+logoutBtn?.addEventListener("click", logout);
+mobileLogoutBtn?.addEventListener("click", logout);
+// =====================================
 // Initial Page
 // =====================================
 
@@ -753,6 +821,11 @@ async function fetchBusinessProfile() {
 
     const result = await response.json();
 
+    if (response.status === 401) {
+      handleSessionExpired();
+      return;
+    }
+
     if (!response.ok) {
       throw new Error(result.error || "Failed to load profile");
     }
@@ -794,7 +867,7 @@ async function fetchBusinessProfile() {
     });
   } catch (error) {
     console.error(error);
-    alert(error.message);
+    //  alert(error.message);
   }
 }
 
@@ -839,6 +912,11 @@ profileForm.addEventListener("submit", async (event) => {
 
     const result = await response.json();
 
+    if (response.status === 401) {
+      handleSessionExpired();
+      return;
+    }
+
     if (!response.ok) {
       throw new Error(result.error || "Failed to update profile");
     }
@@ -855,6 +933,9 @@ profileForm.addEventListener("submit", async (event) => {
     profileReadonly.classList.remove("hidden");
   } catch (error) {
     console.error(error);
-    alert(error.message);
+    //   alert(error.message);
   }
 });
+
+// Load business profile on dashboard initialization
+fetchBusinessProfile();

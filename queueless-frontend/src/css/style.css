@@ -35,6 +35,14 @@
   --color-status-waitlisted-container: #ffede8;
   --color-on-status-waitlisted-container: #561f0a;
 
+  --color-status-rejected: #8b3a3a;
+  --color-status-rejected-container: #f8eaea;
+  --color-on-status-rejected-container: #5c2020;
+
+  --color-status-cancelled: #737874;
+  --color-status-cancelled-container: #e5e2db;
+  --color-on-status-cancelled-container: #434845;
+
   --color-primary-container: #ffede8;
   --color-on-primary-container: #390c00;
 

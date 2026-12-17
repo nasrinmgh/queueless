@@ -1,9 +1,7 @@
 const app = document.querySelector("#app");
 
 app.innerHTML = `
- 
-
-<header class="bg-ivory border-b border-stone">
+ <header class="bg-ivory border-b border-stone">
     <nav class="mx-auto max-w-7xl px-6 font-title">
 
         <!-- Main Header Row -->
@@ -62,7 +60,14 @@ app.innerHTML = `
                             class="block px-4 py-2 text-charcoal hover:bg-stone">
                             Dashboard
                         </a>
-
+                        <a href="/businesses/"
+                            class="block px-4 py-2 text-charcoal hover:bg-stone"">
+                            <span data-design-text-token="label-lg">Find a Business</span>
+                        </a>
+                        <a href="#" role="menuitem"
+                                class="block px-4 py-2 text-charcoal hover:bg-stone">
+                                My Profile
+                        </a>
                         <div class="my-1 border-t border-stone"></div>
 
                         <button id="auth-logout-btn" type="button"
@@ -90,13 +95,17 @@ app.innerHTML = `
                     How it works
                 </a>
 
+                <a id="mobile-dashboard-link" href="/customer-dashboard/"
+                    class="hidden text-charcoal">
+                    Dashboard
+                </a>
+
                 <a href="/businesses/" class="text-charcoal">
                     Find a Business
                 </a>
 
-                <a id="mobile-dashboard-link" href="/customer-dashboard/"
-                    class="hidden text-charcoal">
-                    Dashboard
+                <a href="#" class="text-charcoal">
+                    My Profile
                 </a>
 
                 <a href="/login/" id="mobile-login-link" class="text-charcoal">
@@ -548,6 +557,29 @@ const mobileLogoutBtn = document.getElementById("mobile-logout-btn");
 
 const mobileNavToggle = document.getElementById("mobile-nav-toggle");
 const mobileNav = document.getElementById("mobile-nav");
+
+export function handleUnauthorized() {
+  const token = localStorage.getItem("token");
+
+  if (!token) return;
+
+  localStorage.removeItem("token");
+  localStorage.removeItem("user");
+
+  alert("Your session has expired. Please log in again.");
+
+  window.location.href = "/login/";
+}
+export async function apiFetch(url, options = {}) {
+  const response = await fetch(url, options);
+
+  if (response.status === 401) {
+    handleUnauthorized();
+    return;
+  }
+
+  return response;
+}
 
 function updateAuthUI() {
   const token = localStorage.getItem("token");

@@ -6,6 +6,16 @@ if (!token || !user || user.role !== "customer") {
   window.location.href = "/login/";
 }
 
+function handleSessionExpired() {
+  localStorage.removeItem("token");
+  localStorage.removeItem("user");
+
+  const modal = document.getElementById("session-expired-modal");
+
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
+}
+
 // 2. Customer information
 const profileName = document.getElementById("profile-name");
 const mobileProfileName = document.getElementById("mobile-profile-name");
@@ -88,37 +98,35 @@ function formatConfirmedDate(value) {
 }
 
 function normalizeStatus(status) {
-  return status
-    ? status.charAt(0).toUpperCase() + status.slice(1).toLowerCase()
-    : "Pending";
+  return status ? status : "pending";
 }
 
 // 6. Status badge
 function getBadgeHtml(status) {
   const map = {
-    Pending: {
+    pending: {
       bg: "bg-status-pending-container text-on-status-pending-container",
       dot: "bg-status-pending",
     },
-    Confirmed: {
+    confirmed: {
       bg: "bg-status-confirmed-container text-on-status-confirmed-container",
       dot: "bg-status-confirmed",
     },
-    Waitlisted: {
+    waitlisted: {
       bg: "bg-status-waitlisted-container text-on-status-waitlisted-container",
       dot: "bg-status-waitlisted",
     },
-    Rejected: {
+    rejected: {
       bg: "bg-status-rejected-container text-on-status-rejected-container",
       dot: "bg-status-rejected",
     },
-    Cancelled: {
+    cancelled: {
       bg: "bg-status-cancelled-container text-on-status-cancelled-container",
       dot: "bg-status-cancelled",
     },
   };
 
-  const cfg = map[status] || map.Pending;
+  const cfg = map[status] || map.pending;
 
   return `
     <span role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-sm ${cfg.bg} border border-outline-variant font-label text-label-sm whitespace-nowrap">
@@ -129,8 +137,8 @@ function getBadgeHtml(status) {
 }
 
 function getCancelLabel(status) {
-  if (status === "Confirmed") return "Cancel appointment";
-  if (status === "Pending" || status === "Waitlisted") {
+  if (status === "confirmed") return "Cancel appointment";
+  if (status === "pending" || status === "waitlisted") {
     return "Cancel request";
   }
 
@@ -149,12 +157,12 @@ async function fetchRequests() {
       },
     );
 
-    if (response.status === 401 || response.status === 403) {
-      localStorage.removeItem("token");
-      localStorage.removeItem("user");
-      window.location.href = "/login/";
+    if (response.status === 401) {
+      handleSessionExpired();
       return;
     }
+
+    if (!response) return;
 
     if (!response.ok) {
       throw new Error("Could not load appointment requests.");
@@ -196,15 +204,15 @@ async function fetchRequests() {
 // 8. Summary counts
 function updateCounts() {
   document.getElementById("count-pending").textContent = requestsData.filter(
-    (r) => r.status === "Pending",
+    (r) => r.status === "pending",
   ).length;
 
   document.getElementById("count-confirmed").textContent = requestsData.filter(
-    (r) => r.status === "Confirmed",
+    (r) => r.status === "confirmed",
   ).length;
 
   document.getElementById("count-waitlisted").textContent = requestsData.filter(
-    (r) => r.status === "Waitlisted",
+    (r) => r.status === "waitlisted",
   ).length;
 }
 
@@ -219,6 +227,8 @@ function render() {
       );
 
   if (filtered.length === 0) {
+    if (tbody) tbody.innerHTML = "";
+    if (mobileList) mobileList.innerHTML = "";
     tableWrapper?.classList.add("hidden");
     mobileList?.classList.add("hidden");
     emptyState?.classList.remove("hidden");
@@ -465,6 +475,11 @@ confirmCancelBtn.addEventListener("click", async () => {
 
     const data = await response.json();
 
+    if (response.status === 401) {
+      handleSessionExpired();
+      return;
+    }
+
     if (!response.ok) {
       throw new Error(data.error || "Failed to cancel request.");
     }
@@ -474,7 +489,7 @@ confirmCancelBtn.addEventListener("click", async () => {
     openSuccessModal();
   } catch (error) {
     console.error(error);
-    alert(error.message);
+    // alert(error.message);
   } finally {
     confirmCancelBtn.disabled = false;
   }

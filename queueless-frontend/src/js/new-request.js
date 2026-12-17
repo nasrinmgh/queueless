@@ -16,6 +16,16 @@ const confirmationCard = document.getElementById("request-confirmation-card");
 
 const submitAnotherBtn = document.getElementById("submit-another-request-btn");
 
+function handleSessionExpired() {
+  localStorage.removeItem("token");
+  localStorage.removeItem("user");
+
+  const modal = document.getElementById("session-expired-modal");
+
+  modal.classList.remove("hidden");
+  modal.classList.add("flex");
+}
+
 function loadCustomerInfo() {
   const user = JSON.parse(localStorage.getItem("user"));
 
@@ -156,6 +166,11 @@ form.addEventListener("submit", async (event) => {
     });
 
     const data = await response.json();
+
+    if (response.status === 401) {
+      handleSessionExpired();
+      return;
+    }
 
     if (!response.ok) {
       throw new Error(data.error || "Failed to submit request.");

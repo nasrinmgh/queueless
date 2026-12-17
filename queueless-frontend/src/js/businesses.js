@@ -60,3 +60,64 @@ async function fetchBusinesses() {
 }
 
 fetchBusinesses();
+
+// Profile Menu (Desktop)
+const profileMenuBtn = document.getElementById("profile-menu-btn");
+const profileDropdown = document.getElementById("profile-dropdown");
+
+profileMenuBtn?.addEventListener("click", (event) => {
+  event.stopPropagation();
+
+  profileDropdown?.classList.toggle("hidden");
+
+  const isExpanded = !profileDropdown?.classList.contains("hidden");
+  profileMenuBtn.setAttribute("aria-expanded", isExpanded);
+});
+
+// Mobile Menu
+const mobileNavToggle = document.getElementById("mobile-nav-toggle");
+const mobileNav = document.getElementById("mobile-nav");
+
+mobileNavToggle?.addEventListener("click", (event) => {
+  event.stopPropagation();
+
+  mobileNav?.classList.toggle("hidden");
+
+  const isExpanded = !mobileNav?.classList.contains("hidden");
+  mobileNavToggle.setAttribute("aria-expanded", isExpanded);
+});
+
+// Close menus when clicking outside
+document.addEventListener("click", (event) => {
+  if (
+    profileMenuBtn &&
+    profileDropdown &&
+    !profileMenuBtn.contains(event.target) &&
+    !profileDropdown.contains(event.target)
+  ) {
+    profileDropdown.classList.add("hidden");
+    profileMenuBtn.setAttribute("aria-expanded", "false");
+  }
+
+  if (
+    mobileNavToggle &&
+    mobileNav &&
+    !mobileNavToggle.contains(event.target) &&
+    !mobileNav.contains(event.target)
+  ) {
+    mobileNav.classList.add("hidden");
+    mobileNavToggle.setAttribute("aria-expanded", "false");
+  }
+});
+
+// Logout
+function logout() {
+  localStorage.removeItem("token");
+  localStorage.removeItem("user");
+
+  window.location.href = "/login/";
+}
+
+document.getElementById("logout-btn")?.addEventListener("click", logout);
+
+document.getElementById("mobile-logout-btn")?.addEventListener("click", logout);

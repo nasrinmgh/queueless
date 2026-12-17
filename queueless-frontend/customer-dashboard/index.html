@@ -29,18 +29,18 @@
 
                 <div class="flex items-center gap-gutter-xl">
 
-                    <a href="/" class="inline-flex items-center gap-2.5 text-on-surface">
-                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"
-                            class="text-primary">
-                            <rect x="3" y="4" width="18" height="3" fill="currentColor"></rect>
-                            <rect x="3" y="10.5" width="12" height="3" fill="#252A27"></rect>
-                            <rect x="3" y="17" width="18" height="3" fill="#252A27"></rect>
-                        </svg>
-
-                        <span class="font-headline text-headline-md tracking-tight">
-                            QueueLess
+                    <a href="/" class="flex justify-around items-center gap-3 text-2xl font-bold text-charcoal">
+                        <span class="text-terracotta">
+                            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true"
+                                class="text-primary">
+                                <rect x="3" y="4" width="18" height="3" fill="currentColor"></rect>
+                                <rect x="3" y="10.5" width="12" height="3" fill="#252A27"></rect>
+                                <rect x="3" y="17" width="18" height="3" fill="#252A27"></rect>
+                            </svg>
                         </span>
+                        <span class="font-headline text-title-xxlg text-on-surface">QueueLess</span>
                     </a>
+
 
                     <nav aria-label="Primary" class="hidden md:flex items-center gap-gutter-lg">
 
@@ -116,21 +116,29 @@
             </div>
 
             <!-- Mobile Navigation -->
+            <!-- Mobile Navigation -->
             <nav id="mobile-nav" aria-label="Mobile navigation"
                 class="hidden md:hidden border-t border-outline-variant bg-surface-container-low px-gutter-md py-gutter-md">
+
                 <div class="flex flex-col gap-gutter-sm">
 
-                    <a href="/customer-dashboard/" aria-current="page"
+                    <a href="/businesses/"
                         class="py-2 font-label text-label-lg text-on-surface border-b border-outline-variant">
-                        Dashboard
-                    </a>
-
-                    <a href="/businesses/" class="py-2 font-label text-label-lg text-on-surface-variant">
                         Find a Business
                     </a>
 
+                    <a href="#" class="py-2 font-label text-label-lg text-on-surface border-b border-outline-variant">
+                        My Profile
+                    </a>
+
+                    <button id="mobile-logout-btn" type="button"
+                        class="py-2 text-left font-label text-label-lg text-status-pending">
+                        Log out
+                    </button>
+
                 </div>
             </nav>
+
         </header>
 
         <!-- Main Content -->
@@ -273,17 +281,17 @@
 
                             <button type="button" role="tab" aria-selected="false" data-filter="pending"
                                 class="req-filter-tab px-2.5 py-1 rounded-sm font-label text-label-sm text-on-surface-variant hover:text-on-surface">
-                                Pending
+                                pending
                             </button>
 
                             <button type="button" role="tab" aria-selected="false" data-filter="confirmed"
                                 class="req-filter-tab px-2.5 py-1 rounded-sm font-label text-label-sm text-on-surface-variant hover:text-on-surface">
-                                Confirmed
+                                confirmed
                             </button>
 
                             <button type="button" role="tab" aria-selected="false" data-filter="waitlisted"
                                 class="req-filter-tab px-2.5 py-1 rounded-sm font-label text-label-sm text-on-surface-variant hover:text-on-surface">
-                                Waitlisted
+                                waitlisted
                             </button>
 
                         </div>
@@ -345,7 +353,7 @@
 
                     <!-- Empty State -->
                     <div id="empty-state"
-                        class="hidden bg-surface-container-low border border-outline-variant rounded px-gutter-lg py-12 text-center flex-col items-center gap-gutter-md">
+                        class="hidden flex justify-center items-center bg-surface-container-low border border-outline-variant rounded px-gutter-lg py-12 text-center flex-col items-center gap-gutter-md">
 
                         <span class="material-symbols-outlined text-[40px] text-on-surface-variant">
                             event_busy
@@ -538,12 +546,40 @@
                     Done
                 </button>
             </footer>
+            <!-- Session Expired Modal -->
+            <div id="session-expired-modal" role="dialog" aria-modal="true" aria-labelledby="session-expired-title"
+                class="hidden fixed inset-0 z-50 bg-charcoal/40 items-center justify-center p-gutter-md">
 
+                <div
+                    class="w-full max-w-[460px] bg-surface-container-low border border-outline-variant rounded p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-lg">
+
+                    <header class="flex flex-col items-center text-center gap-3">
+                        <div class="w-12 h-12 rounded-full bg-[#FBF5EA] flex items-center justify-center">
+                            <span class="material-symbols-outlined text-[#8A5A19] text-3xl">
+                                schedule
+                            </span>
+                        </div>
+
+                        <h2 id="session-expired-title" class="font-headline text-headline-md text-on-surface">
+                            Session expired
+                        </h2>
+
+                        <p class="font-body text-body-md text-on-surface-variant">
+                            Your session has expired. Please log in again to continue.
+                        </p>
+                    </header>
+
+                    <footer class="flex justify-center">
+                        <a href="../login/QueueLessLogin.html"
+                            class="w-full text-center px-gutter-md py-2 bg-[#A65D43] text-white rounded font-label text-label-md hover:opacity-90">
+                            Log in again
+                        </a>
+                    </footer>
+
+                </div>
+            </div>
         </div>
     </div>
-
-
-
     <script type="module" src="/src/js/customer-dashboard.js"></script>
 
 </body>

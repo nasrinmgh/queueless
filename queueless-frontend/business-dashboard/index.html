@@ -12,6 +12,7 @@
     <link
         href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block"
         rel="stylesheet">
+    <!--
     <style>
         .material-symbols-outlined {
             display: inline-block;
@@ -24,19 +25,19 @@
             direction: ltr;
             vertical-align: middle;
         }
-    </style>
+    </style>-->
 </head>
 
 <body
     class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
-    <div class="min-h-[1024px] flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div class="min-h-screen flex flex-col lg:flex-row" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
         <!-- Mobile Sidebar Backdrop -->
         <div id="sidebar-backdrop" class="hidden fixed inset-0 z-20 bg-charcoal/40 lg:hidden"></div>
 
         <!-- Left Sidebar -->
         <aside id="business-sidebar" aria-label="Business navigation"
-            class="hidden lg:flex fixed lg:static inset-y-0 left-0 z-30 w-64 min-h-[1024px] flex-col justify-between bg-surface-container-low border-r border-outline-variant shrink-0"
+            class="hidden lg:flex fixed lg:static inset-y-0 left-0 z-30 w-64 min-h-screen flex-col justify-between bg-surface-container-low border-r border-outline-variant shrink-0"
             data-stitch-vh="min-h-[1024px]===min-h-screen">
             <div class="flex flex-col">
                 <!-- Brand Logo -->
@@ -107,7 +108,7 @@
                 </nav>
             </div>
 
-            <!-- Public Booking Link Reference -->
+            <!-- Public Booking Link Reference
             <div class="p-gutter-md border-t border-outline-variant">
                 <div class="bg-surface border border-outline-variant rounded p-3 flex flex-col gap-1">
                     <span class="font-label text-label-sm text-on-surface-variant"
@@ -116,6 +117,7 @@
                         data-design-text-token="mono-sm">queueless.de/fahrrad-nord</span>
                 </div>
             </div>
+             -->
         </aside>
 
         <!-- Main Column -->
@@ -123,7 +125,7 @@
 
             <!-- Compact Top Bar -->
             <header
-                class="h-16 border-b border-outline-variant bg-surface px-gutter-md md:px-gutter-xl flex items-center justify-between gap-gutter-md">
+                class="h-20 border-b border-outline-variant bg-surface px-gutter-md md:px-gutter-xl flex items-center justify-between gap-gutter-md">
                 <div class="flex items-center gap-gutter-sm min-w-0">
                     <button id="open-sidebar-btn" data-component-id="button-icon" data-component-type="button"
                         data-component-variant="icon" type="button" aria-label="Open navigation menu"
@@ -180,7 +182,8 @@
             </header>
 
             <!-- Main Workspace Content -->
-            <main class="flex-1 p-gutter-md md:p-gutter-xl max-w-[1160px] w-full mx-auto flex flex-col gap-gutter-xl">
+
+            <main class="flex-1 p-gutter-md md:p-gutter-xl max-w-[1200px] w-full mx-auto flex flex-col gap-gutter-xl">
 
                 <!-- Welcome Header -->
                 <section
@@ -209,7 +212,7 @@
                     class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-gutter-md">
                     <article data-component-id="card-outlined" data-component-type="card"
                         data-component-variant="outlined"
-                        class="bg-surface-container-low border border-primary rounded p-gutter-lg flex items-center justify-between gap-gutter-md">
+                        class="bg-surface-container-low border border-outline-variant rounded p-gutter-lg flex items-center justify-between gap-gutter-md">
                         <div class="flex flex-col gap-1">
                             <div class="flex items-center gap-2">
                                 <span class="w-2 h-2 rounded-full bg-status-pending" aria-hidden="true"></span>
@@ -653,6 +656,39 @@
                     <span data-design-text-token="label-sm">Close</span>
                 </button>
             </footer>
+        </div>
+    </div>
+
+    <!-- Session Expired Modal -->
+    <div id="session-expired-modal" role="dialog" aria-modal="true" aria-labelledby="session-expired-title"
+        class="hidden fixed inset-0 z-50 bg-charcoal/40 items-center justify-center p-gutter-md">
+
+        <div
+            class="w-full max-w-[460px] bg-surface-container-low border border-outline-variant rounded p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-lg">
+
+            <header class="flex flex-col items-center text-center gap-3">
+                <div class="w-12 h-12 rounded-full bg-[#FBF5EA] flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[#8A5A19] text-3xl">
+                        schedule
+                    </span>
+                </div>
+
+                <h2 id="session-expired-title" class="font-headline text-headline-md text-on-surface">
+                    Session expired
+                </h2>
+
+                <p class="font-body text-body-md text-on-surface-variant">
+                    Your session has expired. Please log in again to continue.
+                </p>
+            </header>
+
+            <footer class="flex justify-center">
+                <a href="../login/QueueLessLogin.html"
+                    class="w-full text-center px-gutter-md py-2 bg-[#A65D43] text-white rounded font-label text-label-md hover:opacity-90">
+                    Log in again
+                </a>
+            </footer>
+
         </div>
     </div>
     <script type="module" src="../src/business-dashboard.js"></script>
