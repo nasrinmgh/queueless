@@ -1,3 +1,5 @@
+import API_BASE_URL from "./config.js";
+
 const signupForm = document.querySelector("#signup-form");
 
 const accountTypeButtons = document.querySelectorAll(".account-type-btn");
@@ -121,8 +123,8 @@ signupForm.addEventListener("submit", async (event) => {
 
   const endpoint =
     accountType === "customer"
-      ? "http://localhost:3001/api/customers"
-      : "http://localhost:3001/api/businesses";
+      ? `${API_BASE_URL}/api/customers`
+      : `${API_BASE_URL}/api/businesses`;
 
   try {
     submitButton.disabled = true;

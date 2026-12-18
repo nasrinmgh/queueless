@@ -1,3 +1,5 @@
+import API_BASE_URL from "./config";
+
 const customerOption = document.querySelector('[data-account-type="customer"]');
 
 const businessOption = document.querySelector('[data-account-type="business"]');
@@ -125,8 +127,8 @@ loginForm.addEventListener("submit", async (event) => {
 
   const endpoint =
     selectedAccountType === "customer"
-      ? "http://localhost:3001/api/customers/login"
-      : "http://localhost:3001/api/businesses/login";
+      ? `${API_BASE_URL}/api/customers/login`
+      : `${API_BASE_URL}/api/businesses/login`;
 
   const submitButton = document.querySelector("#login-submit-btn");
   const submitLabel = document.querySelector("#login-submit-label");

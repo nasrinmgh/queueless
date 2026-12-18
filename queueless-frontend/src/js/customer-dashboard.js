@@ -1,3 +1,5 @@
+import API_BASE_URL from "./config";
+
 // 1. Authentication
 const token = localStorage.getItem("token");
 const user = JSON.parse(localStorage.getItem("user") || "null");
@@ -150,7 +152,7 @@ function getCancelLabel(status) {
 async function fetchRequests() {
   try {
     const response = await fetch(
-      "http://localhost:3001/api/appointments/my-requests",
+      `${API_BASE_URL}http:///api/appointments/my-requests`,
       {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -466,7 +468,7 @@ confirmCancelBtn.addEventListener("click", async () => {
 
   try {
     const response = await fetch(
-      `http://localhost:3001/api/appointments/${requestId}/cancel`,
+      `${API_BASE_URL}http:///api/appointments/${requestId}/cancel`,
       {
         method: "PUT",
         headers: {

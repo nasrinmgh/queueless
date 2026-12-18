@@ -1,3 +1,5 @@
+import API_BASE_URL from "./config.js";
+
 // =====================================
 // QueueLess - Business Dashboard
 // Navigation
@@ -332,7 +334,7 @@
   async function fetchBusinessRequests() {
     try {
       const response = await fetch(
-        "http://localhost:3001/api/appointments/business-requests",
+        `${API_BASE_URL}/api/appointments/business-requests`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -652,7 +654,7 @@
 
     try {
       const response = await fetch(
-        `http://localhost:3001/api/appointments/${openRequestId}/status`,
+        `${API_BASE_URL}/api/appointments/${openRequestId}/status`,
         {
           method: "PUT",
           headers: {
@@ -836,7 +838,7 @@
   async function fetchBusinessProfile() {
     try {
       const response = await fetch(
-        "http://localhost:3001/api/businesses/profile",
+        `${API_BASE_URL}http:///api/businesses/profile`,
         {
           headers: {
             Authorization: `Bearer ${token}`,
@@ -924,7 +926,7 @@
 
     try {
       const response = await fetch(
-        "http://localhost:3001/api/businesses/profile",
+        `${API_BASE_URL}http:///api/businesses/profile`,
         {
           method: "PUT",
           headers: {

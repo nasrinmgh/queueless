@@ -1,3 +1,5 @@
+import API_BASE_URL from "./config";
+
 const params = new URLSearchParams(window.location.search);
 const businessId = params.get("businessId");
 
@@ -85,7 +87,7 @@ async function loadSelectedBusiness() {
   }
 
   try {
-    const response = await fetch("http://localhost:3001/api/businesses");
+    const response = await fetch(`${API_BASE_URL}/api/businesses`);
 
     if (!response.ok) {
       throw new Error("Failed to load businesses");
@@ -150,7 +152,7 @@ form.addEventListener("submit", async (event) => {
   }
 
   try {
-    const response = await fetch("http://localhost:3001/api/appointments", {
+    const response = await fetch(`${API_BASE_URL}/api/appointments`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -169,6 +171,7 @@ form.addEventListener("submit", async (event) => {
 
     if (response.status === 401) {
       handleSessionExpired();
+
       return;
     }
 
