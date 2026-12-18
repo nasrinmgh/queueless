@@ -260,6 +260,7 @@ router.put(
              updated_at = NOW()
          WHERE id = $3
          AND business_id = $4
+         AND status <> 'cancelled'
          RETURNING *`,
         [
           status,
@@ -291,7 +292,13 @@ router.put(
   authorizeRole("customer"),
   async (req, res) => {
     const customerId = req.user.id;
-    const requestId = req.params.id;
+    const requestId = Number(req.params.id);
+
+    if (!Number.isInteger(requestId) || requestId <= 0) {
+      return res.status(400).json({
+        error: "Invalid appointment ID",
+      });
+    }
 
     try {
       const result = await pool.query(

@@ -4,7 +4,6 @@ const pool = require("../config/db");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
 const authorizeRole = require("../middleware/authorizeRole");
-const { response } = require("../app");
 const authMiddleware = require("../middleware/authMiddleware");
 
 const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -162,7 +161,7 @@ router.post("/login", async (req, res) => {
   }
 });
 
-// POST MORE INFOS FROM BUSINESS PROFILE
+// PUT MORE INFOS FROM BUSINESS PROFILE
 
 router.put(
   "/profile",
@@ -191,7 +190,8 @@ router.put(
            address = $5,
            description = $6
          WHERE id = $7
-         RETURNING *`,
+         RETURNING id, name, email, phone, working_hours,
+          service_category, address, description, created_at`,
         [
           name,
           phone,
@@ -220,7 +220,7 @@ router.put(
   },
 );
 
-// TO GET THE BUSINESS PROFILE INFO BY LIGGING IN
+// TO GET THE BUSINESS PROFILE INFO BY LOGGING IN
 
 router.get(
   "/profile",
