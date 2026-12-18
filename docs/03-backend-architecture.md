@@ -312,12 +312,237 @@ The registration endpoint stores only the hashed password, never the original pa
 
 The login endpoint does not return the stored password hash.
 
-## 11. Pending Documentation
+### 11. Customer Routes (`customerRoutes.js`)
 
-The following parts still need to be examined and documented:
+This file handles customer registration and login.
 
-- Customer routes
-- Appointment routes
-- Actual middleware usage across protected endpoints
-- Resource ownership checks
-- Detailed API request and response examples
+**Endpoint 1: Register Customer**
+
+`POST /api/customers`
+
+Process:
+
+1. Extracts `name`, `email`, and `password` from the request body.
+2. Validates required fields and their data types.
+3. Trims the name and normalizes the email to lowercase.
+4. Validates the email format.
+5. Validates the password length (minimum 8 characters and maximum 72 bytes).
+6. Hashes the password using `bcrypt.hash(password, 10)`.
+7. Inserts the customer information into the `customer` table.
+8. Returns the customer's `id`, `name`, `email`, and `createdAt`, without exposing the password or its hash.
+
+**Endpoint 2: Customer Login**
+
+`POST /api/customers/login`
+
+Process:
+
+1. Extracts the email and password from the request body.
+2. Validates the input fields.
+3. Normalizes and validates the email.
+4. Retrieves the customer record from the database using the email address.
+5. Compares the submitted password with the stored password hash using `bcrypt.compare()`.
+6. If the credentials are valid, generates a JWT containing the customer's `id` and `role`.
+7. Returns the token and customer information to the frontend.
+
+The JWT expires after **1 hour**.
+
+**JWT Payload:**
+
+```js
+{
+  id: customer.id,
+  role: "customer"
+}
+```
+
+**HTTP Status Codes**
+
+| Status | Description                      |
+| ------ | -------------------------------- |
+| 200    | Login successful                 |
+| 201    | Customer registered successfully |
+| 400    | Invalid input                    |
+| 401    | Invalid email or password        |
+| 409    | Email already registered         |
+| 500    | Internal server error            |
+
+**Database Note:**
+
+The customer table uses quoted camelCase column names such as `"passwordHash"` and `"createdAt"`. These identifiers must be wrapped in double quotes in PostgreSQL queries to preserve their capitalization.
+
+# 12. Appointment Routes (`appointmentRoutes.js`)
+
+This file handles appointment requests for customers and businesses.
+
+It includes routes for:
+
+- Creating appointment requests
+- Retrieving customer requests
+- Retrieving business requests
+- Updating request statuses
+- Cancelling requests
+
+The routes use `authMiddleware` to verify JWT tokens and `authorizeRole` to restrict access based on user roles.
+
+## 12.1 Create Appointment Request
+
+**Endpoint:** `POST /api/appointments`
+
+**Access:** Authenticated customers only.
+
+The customer submits:
+
+- `business_id`
+- `service_type`
+- `description` (optional)
+- `preferred_date_from`
+- `preferred_date_to`
+
+The `customer_id` is taken from the verified JWT token (`req.user.id`), not from the request body.
+
+The route validates the required fields and dates:
+
+- Required fields must be provided.
+- The preferred start date cannot be in the past.
+- The end date cannot be earlier than the start date.
+
+A new request is inserted into `appointment_requests`. Its initial status is `pending`, using the database default.
+
+**Possible responses:**
+
+- `201` – Request created successfully.
+- `400` – Invalid input or business ID.
+- `500` – Server error.
+
+## 12.2 Get Customer Requests
+
+**Endpoint:** `GET /api/appointments/my-requests`
+
+**Access:** Authenticated customers only.
+
+The route retrieves all requests belonging to the logged-in customer.
+
+It joins the `businesses` table to include:
+
+- Business name
+- Business address
+
+Requests are ordered by `created_at` in descending order (newest first).
+
+The customer ID comes from `req.user.id`.
+
+## 12.3 Get Business Requests
+
+**Endpoint:** `GET /api/appointments/business-requests`
+
+**Access:** Authenticated businesses only.
+
+The route retrieves appointment requests belonging to the logged-in business.
+
+It joins the `customer` table to include customer information, such as the customer's name.
+
+An optional `status` query parameter can filter the results.
+
+Supported statuses:
+
+- `pending`
+- `confirmed`
+- `waitlisted`
+- `rejected`
+- `cancelled`
+
+If an unsupported status is provided, the route returns `400`.
+
+Requests are ordered by `created_at` in descending order.
+
+The business ID comes from `req.user.id`.
+
+## 12.4 Update Appointment Status
+
+**Endpoint:** `PUT /api/appointments/:id/status`
+
+**Access:** Authenticated businesses only.
+
+The route updates the status of an appointment request belonging to the logged-in business.
+
+The request ID is provided through the URL parameter (`:id`).
+
+The request body contains:
+
+- `status` – The new status.
+- `appointment_at` – Required when the new status is `confirmed`.
+
+Supported statuses:
+
+- `pending`
+- `confirmed`
+- `waitlisted`
+- `rejected`
+- `cancelled`
+
+The route validates the request ID and the new status.
+
+When the new status is `confirmed`, a valid `appointment_at` value must be provided.
+
+The database update checks:
+
+- The request ID matches.
+- The request belongs to the logged-in business.
+- The current status is not `cancelled`.
+
+**Important:** A cancelled request cannot be reopened or changed to another status.
+
+If the update affects no rows, the route returns `404`.
+
+**Possible responses:**
+
+- `200` – Status updated successfully.
+- `400` – Invalid request ID, status, or appointment date.
+- `404` – Appointment request not found or cannot be updated.
+- `500` – Server error.
+
+## 12.5 Cancel Appointment Request
+
+**Endpoint:** `PUT /api/appointments/:id/cancel`
+
+**Access:** Authenticated customers only.
+
+The route allows a customer to cancel their own appointment request.
+
+The request ID is provided through the URL parameter (`:id`).
+
+Before executing the database query, the route converts the ID to a number and validates that it is a positive integer.
+
+If the ID is invalid, the route returns `400` with an `Invalid appointment ID` error.
+
+A request can only be cancelled if:
+
+- It belongs to the logged-in customer.
+- Its current status is `pending`, `confirmed`, or `waitlisted`.
+
+The route updates:
+
+- `status` to `cancelled`
+- `updated_at` to the current timestamp
+
+If no matching request can be cancelled, the route returns `404`.
+
+**Possible responses:**
+
+- `200` – Request cancelled successfully.
+- `400` – Invalid appointment ID.
+- `404` – Request not found or cannot be cancelled.
+- `500` – Server error.
+
+## 12.6 Authentication and Ownership Checks
+
+The appointment routes use authentication, role authorization, and ownership checks.
+
+- `authMiddleware` verifies the JWT token and sets `req.user`.
+- `authorizeRole("customer")` restricts customer routes.
+- `authorizeRole("business")` restricts business routes.
+- Customer IDs and business IDs are taken from the verified token.
+- Database queries check ownership to prevent users from accessing or modifying requests belonging to other users.
+
+This ensures that customers can manage only their own requests and businesses can manage only requests associated with their business.
