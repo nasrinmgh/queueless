@@ -408,18 +408,33 @@ function renderRequests() {
         : "No requests match this filter.";
 
     tbody.innerHTML = `
-    <tr>
-      <td colspan="6" class="px-gutter-md py-10 text-center font-body text-body-md text-on-surface-variant">
-        ${emptyMessage}
-      </td>
-    </tr>
-  `;
+  <tr>
+    <td colspan="6" class="px-gutter-lg py-12 text-center">
+      <div class="flex flex-col items-center gap-gutter-md">
+        <span class="material-symbols-outlined text-[40px] text-on-surface-variant">
+          event_busy
+        </span>
 
+        <h3 class="font-headline text-headline-md text-on-surface">
+          ${emptyMessage}
+        </h3>
+      </div>
+    </td>
+  </tr>
+`;
     mobileList.innerHTML = `
-    <div class="bg-surface-container-low border border-outline-variant rounded p-gutter-lg text-center font-body text-body-md text-on-surface-variant">
+  <div class="bg-surface-container-low border border-outline-variant rounded px-gutter-lg py-12 flex flex-col items-center gap-gutter-md text-center">
+
+    <span class="material-symbols-outlined text-[40px] text-on-surface-variant">
+      event_busy
+    </span>
+
+    <h3 class="font-headline text-headline-md text-on-surface">
       ${emptyMessage}
-    </div>
-  `;
+    </h3>
+
+  </div>
+`;
 
     return;
   }

@@ -348,6 +348,39 @@
 
     </div>
 
+    <!-- Session Expired Modal -->
+    <div id="session-expired-modal" role="dialog" aria-modal="true" aria-labelledby="session-expired-title"
+        class="hidden fixed inset-0 z-50 bg-charcoal/40 items-center justify-center p-gutter-md">
+
+        <div
+            class="w-full max-w-[460px] bg-surface-container-low border border-outline-variant rounded p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-lg">
+
+            <header class="flex flex-col items-center text-center gap-3">
+                <div class="w-12 h-12 rounded-full bg-[#FBF5EA] flex items-center justify-center">
+                    <span class="material-symbols-outlined text-[#8A5A19] text-3xl">
+                        schedule
+                    </span>
+                </div>
+
+                <h2 id="session-expired-title" class="font-headline text-headline-md text-on-surface">
+                    Session expired
+                </h2>
+
+                <p class="font-body text-body-md text-on-surface-variant">
+                    Your session has expired. Please log in again to continue.
+                </p>
+            </header>
+
+            <footer class="flex justify-center">
+                <a href="../login/QueueLessLogin.html"
+                    class="w-full text-center px-gutter-md py-2 bg-[#A65D43] text-white rounded font-label text-label-md hover:opacity-90">
+                    Log in again
+                </a>
+            </footer>
+
+        </div>
+    </div>
+
     <script type="module" src="/src/js/new-request.js"></script>
 </body>
 

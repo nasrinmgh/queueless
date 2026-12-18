@@ -95,16 +95,18 @@ app.innerHTML = `
                     How it works
                 </a>
 
+                <a href="#for-businesses" class="text-charcoal">For businesses</a>
+
                 <a id="mobile-dashboard-link" href="/customer-dashboard/"
                     class="hidden text-charcoal">
                     Dashboard
                 </a>
 
-                <a href="/businesses/" class="text-charcoal">
+                <a id="mobile-businesses-link" href="/businesses/" class="hidden text-charcoal">
                     Find a Business
                 </a>
 
-                <a href="#" class="text-charcoal">
+                <a id="mobile-profile-link" href="#" class="hidden text-charcoal">
                     My Profile
                 </a>
 
@@ -551,6 +553,7 @@ const userDropdown = document.getElementById("auth-user-dropdown");
 const mobileLoginLink = document.getElementById("mobile-login-link");
 const mobileSignupLink = document.getElementById("mobile-signup-link");
 const mobileDashboardLink = document.getElementById("mobile-dashboard-link");
+const mobileBusinessesLink = document.getElementById("mobile-businesses-link");
 
 const logoutBtn = document.getElementById("auth-logout-btn");
 const mobileLogoutBtn = document.getElementById("mobile-logout-btn");
@@ -558,6 +561,7 @@ const mobileLogoutBtn = document.getElementById("mobile-logout-btn");
 const mobileNavToggle = document.getElementById("mobile-nav-toggle");
 const mobileNav = document.getElementById("mobile-nav");
 
+/*
 export function handleUnauthorized() {
   const token = localStorage.getItem("token");
 
@@ -570,6 +574,7 @@ export function handleUnauthorized() {
 
   window.location.href = "/login/";
 }
+
 export async function apiFetch(url, options = {}) {
   const response = await fetch(url, options);
 
@@ -579,6 +584,16 @@ export async function apiFetch(url, options = {}) {
   }
 
   return response;
+}
+  */
+
+const mobileProfileLink = document.getElementById("mobile-profile-link");
+
+const token = localStorage.getItem("token");
+const user = JSON.parse(localStorage.getItem("user") || "null");
+
+if (token && user?.role === "customer") {
+  mobileProfileLink?.classList.remove("hidden");
 }
 
 function updateAuthUI() {
@@ -606,6 +621,7 @@ function updateAuthUI() {
   mobileLoginLink?.classList.toggle("hidden", Boolean(isLoggedIn));
   mobileSignupLink?.classList.toggle("hidden", Boolean(isLoggedIn));
   mobileDashboardLink?.classList.toggle("hidden", !isLoggedIn);
+  mobileBusinessesLink?.classList.toggle("hidden", !isLoggedIn);
   mobileLogoutBtn?.classList.toggle("hidden", !isLoggedIn);
 
   if (isLoggedIn) {

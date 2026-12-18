@@ -582,13 +582,15 @@ mobileNavToggle?.addEventListener("click", () => {
 });
 
 // 17. Logout
-const logoutBtn = document.getElementById("logout-btn");
-
-logoutBtn?.addEventListener("click", () => {
+function logout() {
   localStorage.removeItem("token");
   localStorage.removeItem("user");
+
   window.location.href = "/login/";
-});
+}
+
+document.getElementById("logout-btn")?.addEventListener("click", logout);
+document.getElementById("mobile-logout-btn")?.addEventListener("click", logout);
 
 // 18. Modal buttons
 document
