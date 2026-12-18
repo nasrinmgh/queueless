@@ -554,6 +554,7 @@ const mobileLoginLink = document.getElementById("mobile-login-link");
 const mobileSignupLink = document.getElementById("mobile-signup-link");
 const mobileDashboardLink = document.getElementById("mobile-dashboard-link");
 const mobileBusinessesLink = document.getElementById("mobile-businesses-link");
+const mobileProfileLink = document.getElementById("mobile-profile-link");
 
 const logoutBtn = document.getElementById("auth-logout-btn");
 const mobileLogoutBtn = document.getElementById("mobile-logout-btn");
@@ -585,7 +586,7 @@ export async function apiFetch(url, options = {}) {
 
   return response;
 }
-  */
+  
 
 const mobileProfileLink = document.getElementById("mobile-profile-link");
 
@@ -594,8 +595,9 @@ const user = JSON.parse(localStorage.getItem("user") || "null");
 
 if (token && user?.role === "customer") {
   mobileProfileLink?.classList.remove("hidden");
+  mobileBusinessesLink?.classList.remove("hidden");
 }
-
+*/
 function updateAuthUI() {
   const token = localStorage.getItem("token");
 
@@ -621,7 +623,14 @@ function updateAuthUI() {
   mobileLoginLink?.classList.toggle("hidden", Boolean(isLoggedIn));
   mobileSignupLink?.classList.toggle("hidden", Boolean(isLoggedIn));
   mobileDashboardLink?.classList.toggle("hidden", !isLoggedIn);
-  mobileBusinessesLink?.classList.toggle("hidden", !isLoggedIn);
+
+  const isCustomer = isLoggedIn && user.role === "customer";
+
+  mobileBusinessesLink?.classList.toggle("hidden", !isCustomer);
+
+  mobileProfileLink?.classList.toggle("hidden", !isCustomer);
+  //mobileDashboardLink?.classList.toggle("hidden", !isLoggedIn);
+  // mobileBusinessesLink?.classList.toggle("hidden", !isLoggedIn);
   mobileLogoutBtn?.classList.toggle("hidden", !isLoggedIn);
 
   if (isLoggedIn) {
