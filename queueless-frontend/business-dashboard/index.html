@@ -173,7 +173,7 @@
                             <span data-design-text-token="body-md">Settings</span>
                         </button>
                         <div class="border-t border-outline-variant my-1"></div>
-                        <a href="/login/" role="menuitem"
+                        <a id="logout-btn" href="/login/" role="menuitem"
                             class="block px-3 py-2 font-body text-body-md text-status-rejected hover:bg-surface-container">
                             <span data-design-text-token="body-md">Log out</span>
                         </a>
@@ -201,7 +201,7 @@
                     </div>
                     <button id="jump-all-btn" type="button" data-component-id="button-secondary"
                         data-component-type="button" data-component-variant="secondary"
-                        class="inline-flex items-center justify-center gap-1.5 bg-surface-container-low text-on-surface border border-outline-variant px-gutter-md py-2 rounded font-label text-label-sm hover:bg-surface-container transition-colors duration-state-change shrink-0">
+                        class="hidden inline-flex items-center justify-center gap-1.5 bg-surface-container-low text-on-surface border border-outline-variant px-gutter-md py-2 rounded font-label text-label-sm hover:bg-surface-container transition-colors duration-state-change shrink-0">
                         <span data-design-text-token="label-sm">View all requests</span>
                         <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_forward</span>
                     </button>
@@ -691,7 +691,7 @@
 
         </div>
     </div>
-    <script type="module" src="../src/business-dashboard.js"></script>
+    <script type="module" src="../src/js/business-dashboard.js"></script>
 </body>
 
 </html>

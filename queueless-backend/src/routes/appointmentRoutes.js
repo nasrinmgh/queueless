@@ -31,20 +31,33 @@ router.post(
         });
       }
 
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
+      const isValidDate = (date) => {
+        if (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+          return false;
+        }
 
-      const startDate = new Date(`${preferred_date_from}T00:00:00`);
-      const endDate = new Date(`${preferred_date_to}T00:00:00`);
+        const parsedDate = new Date(`${date}T00:00:00.000Z`);
+
+        return (
+          !Number.isNaN(parsedDate.getTime()) &&
+          parsedDate.toISOString().slice(0, 10) === date
+        );
+      };
 
       if (
-        Number.isNaN(startDate.getTime()) ||
-        Number.isNaN(endDate.getTime())
+        !isValidDate(preferred_date_from) ||
+        !isValidDate(preferred_date_to)
       ) {
         return res.status(400).json({
           error: "Invalid date format",
         });
       }
+
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      const startDate = new Date(`${preferred_date_from}T00:00:00`);
+      const endDate = new Date(`${preferred_date_to}T00:00:00`);
 
       if (startDate < today) {
         return res.status(400).json({
@@ -57,7 +70,6 @@ router.post(
           error: "Preferred end date must be on or after the start date",
         });
       }
-
       const result = await pool.query(
         `INSERT INTO appointment_requests
    (
@@ -231,6 +243,14 @@ router.put(
       "cancelled",
     ];
 
+    const allowedTransitions = {
+      pending: ["confirmed", "waitlisted", "rejected"],
+      waitlisted: ["confirmed", "rejected"],
+      confirmed: [],
+      rejected: [],
+      cancelled: [],
+    };
+
     if (!Number.isInteger(id) || id <= 0) {
       return res.status(400).json({
         error: "Invalid appointment ID",
@@ -253,6 +273,50 @@ router.put(
     }
 
     try {
+      // Get the current status of the request
+      const currentRequest = await pool.query(
+        `SELECT
+     status,
+     TO_CHAR(preferred_date_from, 'YYYY-MM-DD') AS preferred_date_from,
+     TO_CHAR(preferred_date_to, 'YYYY-MM-DD') AS preferred_date_to
+   FROM appointment_requests
+   WHERE id = $1 AND business_id = $2`,
+        [id, businessId],
+      );
+
+      if (currentRequest.rows.length === 0) {
+        return res.status(404).json({
+          error: "Appointment request not found",
+        });
+      }
+
+      const currentStatus = currentRequest.rows[0].status;
+
+      // Check whether the status transition is allowed
+      if (!allowedTransitions[currentStatus].includes(status)) {
+        return res.status(400).json({
+          error: `Cannot change status from ${currentStatus} to ${status}`,
+        });
+      }
+
+      // Check whether the assigned appointment date is within the preferred range
+      if (status === "confirmed") {
+        const assignedDate = appointment_at.slice(0, 10);
+
+        const { preferred_date_from, preferred_date_to } =
+          currentRequest.rows[0];
+
+        if (
+          assignedDate < preferred_date_from ||
+          assignedDate > preferred_date_to
+        ) {
+          return res.status(400).json({
+            error:
+              "Appointment date must be within the customer's preferred date range",
+          });
+        }
+      }
+
       const result = await pool.query(
         `UPDATE appointment_requests
          SET status = $1,

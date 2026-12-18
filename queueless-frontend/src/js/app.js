@@ -60,12 +60,12 @@ app.innerHTML = `
                             class="block px-4 py-2 text-charcoal hover:bg-stone">
                             Dashboard
                         </a>
-                        <a href="/businesses/"
-                            class="block px-4 py-2 text-charcoal hover:bg-stone"">
+                        <a id="desktop-businesses-link" href="/businesses/"
+                            class="hidden block px-4 py-2 text-charcoal hover:bg-stone"">
                             <span data-design-text-token="label-lg">Find a Business</span>
                         </a>
-                        <a href="#" role="menuitem"
-                                class="block px-4 py-2 text-charcoal hover:bg-stone">
+                        <a id="desktop-profile-link" href="#" role="menuitem"
+                                class="hidden block px-4 py-2 text-charcoal hover:bg-stone">
                                 My Profile
                         </a>
                         <div class="my-1 border-t border-stone"></div>
@@ -549,6 +549,10 @@ const signupLink = document.getElementById("auth-signup-link");
 const userMenu = document.getElementById("auth-user-menu");
 const userMenuBtn = document.getElementById("auth-user-menu-btn");
 const userDropdown = document.getElementById("auth-user-dropdown");
+const desktopBusinessesLink = document.getElementById(
+  "desktop-businesses-link",
+);
+const desktopProfileLink = document.getElementById("desktop-profile-link");
 
 const mobileLoginLink = document.getElementById("mobile-login-link");
 const mobileSignupLink = document.getElementById("mobile-signup-link");
@@ -626,8 +630,12 @@ function updateAuthUI() {
 
   const isCustomer = isLoggedIn && user.role === "customer";
 
-  mobileBusinessesLink?.classList.toggle("hidden", !isCustomer);
+  // Desktop role-based links
+  desktopBusinessesLink?.classList.toggle("hidden", !isCustomer);
+  desktopProfileLink?.classList.toggle("hidden", !isCustomer);
 
+  // Mobile role-based links
+  mobileBusinessesLink?.classList.toggle("hidden", !isCustomer);
   mobileProfileLink?.classList.toggle("hidden", !isCustomer);
   //mobileDashboardLink?.classList.toggle("hidden", !isLoggedIn);
   // mobileBusinessesLink?.classList.toggle("hidden", !isLoggedIn);

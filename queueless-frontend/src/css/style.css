@@ -127,3 +127,7 @@
     transform 280ms ease;
   pointer-events: none;
 }
+
+#jump-all-btn.hidden {
+  display: none !important;
+}

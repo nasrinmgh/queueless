@@ -4,6 +4,7 @@ const user = JSON.parse(localStorage.getItem("user") || "null");
 
 if (!token || !user || user.role !== "customer") {
   window.location.href = "/login/";
+  return;
 }
 
 function handleSessionExpired() {
@@ -405,6 +406,7 @@ function openModal(id) {
 
   const cancelBtn = document.getElementById("modal-cancel-action");
   const cancelLabel = getCancelLabel(req.status);
+  cancelBtn.classList.toggle("hidden", !cancelLabel);
 
   document.getElementById("details-modal").classList.remove("hidden");
   document.getElementById("details-modal").classList.add("flex");
@@ -603,7 +605,9 @@ document
 document
   .getElementById("modal-cancel-action")
   ?.addEventListener("click", () => {
-    cancelRequest();
+    if (activeModalId === null) return;
+
+    cancelRequest(activeModalId);
   });
 
 // 19. Initial load
