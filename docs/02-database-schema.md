@@ -8,7 +8,7 @@ The database currently contains three main tables:
 
 | Table                  | Responsibility                                                    |
 | ---------------------- | ----------------------------------------------------------------- |
-| `businesses`           | Stores business account information.                              |
+| `businesses`           | Stores business account and profile information.                  |
 | `customer`             | Stores customer account information.                              |
 | `appointment_requests` | Stores appointment requests submitted by customers to businesses. |
 
@@ -16,23 +16,29 @@ The database currently contains three main tables:
 
 ## 2. Table: `businesses`
 
-This table stores the information required for a business to create an account and log in.
+This table stores business account information and the profile details displayed in the public business directory.
 
 ### Columns
 
-| Column          | Data type   | Nullable | Default        | Description                 |
-| --------------- | ----------- | -------- | -------------- | --------------------------- |
-| `id`            | integer     | NO       | Auto-generated | Unique business identifier. |
-| `name`          | varchar     | NO       | —              | Business name.              |
-| `email`         | varchar     | NO       | —              | Business email address.     |
-| `password_hash` | text        | NO       | —              | Hashed password.            |
-| `created_at`    | timestamptz | YES      | `now()`        | Account creation timestamp. |
+| Column             | Data type   | Nullable | Default        | Description                                   |
+| ------------------ | ----------- | -------- | -------------- | --------------------------------------------- |
+| `id`               | integer     | NO       | Auto-generated | Unique business identifier.                   |
+| `name`             | varchar     | NO       | —              | Business name.                                |
+| `email`            | varchar     | NO       | —              | Business email address.                       |
+| `password_hash`    | text        | NO       | —              | Hashed password.                              |
+| `created_at`       | timestamptz | YES      | `now()`        | Account creation timestamp.                   |
+| `phone`            | varchar     | YES      | —              | Business contact phone number.                |
+| `working_hours`    | text        | YES      | —              | Business working hours.                       |
+| `service_category` | varchar     | YES      | —              | Category of service provided by the business. |
+| `address`          | text        | YES      | —              | Business address.                             |
+| `description`      | text        | YES      | —              | Description of the business and its services. |
 
 ### Constraints
 
 - `PRIMARY KEY (id)`: Every business has a unique identifier.
 - `UNIQUE (email)`: Two business accounts cannot use the same email address.
 - `NOT NULL`: The `id`, `name`, `email`, and `password_hash` columns must contain values.
+- The profile fields `phone`, `working_hours`, `service_category`, `address`, and `description` are nullable.
 
 ### Important notes
 
@@ -40,6 +46,8 @@ This table stores the information required for a business to create an account a
 - During registration, the password is hashed using `bcrypt.hash()`.
 - During login, `bcrypt.compare()` checks the entered password against the stored hash.
 - `created_at` records when the account was created.
+- The public business directory returns `id`, `name`, `service_category`, `address`, `description`, and `working_hours`.
+- The business profile also stores `phone`, which is optional.
 
 ---
 
@@ -325,7 +333,7 @@ They do not mean the database is currently unable to validate these values.
 
 The current QueueLess database has three main responsibilities:
 
-1. Store business accounts.
+1. Store business accounts and business profile information.
 2. Store customer accounts.
 3. Manage appointment requests and their relationships with customers and businesses.
 

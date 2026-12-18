@@ -212,18 +212,32 @@ It uses:
 - `pg` connection pool for database queries.
 - `bcrypt` for password hashing and comparison.
 - `jsonwebtoken` for creating JWTs.
+- Authentication and role authorization middleware for protected profile routes.
 
 ### 10.1 Public Business List
 
 **Endpoint:** `GET /api/businesses`
 
-Returns the registered businesses with their `id` and `name`.
+**Access:** Public.
 
-Only these two fields are selected from the database. Password hashes and other sensitive information are not exposed.
+Returns a list of registered businesses.
+
+The response includes:
+
+- `id`
+- `name`
+- `service_category`
+- `address`
+- `description`
+- `working_hours`
+
+Password hashes and other sensitive account information are not exposed.
 
 ### 10.2 Business Registration
 
 **Endpoint:** `POST /api/businesses`
+
+**Access:** Public.
 
 Accepts the following information:
 
@@ -258,6 +272,8 @@ The `RETURNING` clause retrieves the newly created record without requiring a se
 ### 10.3 Business Login
 
 **Endpoint:** `POST /api/businesses/login`
+
+**Access:** Public.
 
 Accepts:
 
@@ -304,21 +320,102 @@ A successful login returns:
 
 The same error message is returned for an unknown email and an incorrect password to avoid unnecessarily revealing whether an account exists.
 
-### 10.4 Business Route Security
+### 10.4 Business Profile Routes
 
-The three endpoints currently implemented in `businessRoutes.js` are public and do not use `authMiddleware` or `authorizeRole`.
+The business profile routes allow authenticated businesses to retrieve and update their profile information.
+
+Both endpoints require:
+
+- `authMiddleware`
+- `authorizeRole("business")`
+
+#### Get Business Profile
+
+**Endpoint:** `GET /api/businesses/profile`
+
+**Access:** Authenticated businesses only.
+
+Returns the profile of the currently logged-in business.
+
+The business ID is obtained from the verified JWT token (`req.user.id`).
+
+The response includes:
+
+- `id`
+- `name`
+- `email`
+- `phone`
+- `working_hours`
+- `service_category`
+- `address`
+- `description`
+
+**Possible responses:**
+
+| Condition                            | HTTP Status |
+| ------------------------------------ | ----------: |
+| Profile retrieved successfully       |         200 |
+| Missing or invalid token             |         401 |
+| User does not have the business role |         403 |
+| Business not found                   |         404 |
+| Unexpected server error              |         500 |
+
+#### Update Business Profile
+
+**Endpoint:** `PUT /api/businesses/profile`
+
+**Access:** Authenticated businesses only.
+
+Allows the logged-in business to update its profile information.
+
+The accepted fields are:
+
+- `name`
+- `phone`
+- `working_hours`
+- `service_category`
+- `address`
+- `description`
+
+The business ID is obtained from the verified JWT token (`req.user.id`).
+
+**Possible responses:**
+
+| Condition                            | HTTP Status |
+| ------------------------------------ | ----------: |
+| Profile updated successfully         |         200 |
+| Missing or invalid token             |         401 |
+| User does not have the business role |         403 |
+| Business not found                   |         404 |
+| Unexpected server error              |         500 |
+
+### 10.5 Business Route Security
+
+Business routes have different access requirements:
+
+| Endpoint                      | Access                 |
+| ----------------------------- | ---------------------- |
+| `GET /api/businesses`         | Public                 |
+| `POST /api/businesses`        | Public                 |
+| `POST /api/businesses/login`  | Public                 |
+| `GET /api/businesses/profile` | Authenticated business |
+| `PUT /api/businesses/profile` | Authenticated business |
+
+The profile endpoints use `authMiddleware` to verify the JWT and `authorizeRole("business")` to restrict access to business accounts.
 
 The registration endpoint stores only the hashed password, never the original password.
 
 The login endpoint does not return the stored password hash.
 
-### 11. Customer Routes (`customerRoutes.js`)
+## 11. Customer Routes — customerRoutes.js
 
 This file handles customer registration and login.
 
-**Endpoint 1: Register Customer**
+### 11.1 Register Customer
 
-`POST /api/customers`
+**Endpoint:** `POST /api/customers`
+
+**Access:** Public.
 
 Process:
 
@@ -331,9 +428,11 @@ Process:
 7. Inserts the customer information into the `customer` table.
 8. Returns the customer's `id`, `name`, `email`, and `createdAt`, without exposing the password or its hash.
 
-**Endpoint 2: Customer Login**
+### 11.2 Customer Login
 
-`POST /api/customers/login`
+**Endpoint:** `POST /api/customers/login`
+
+**Access:** Public.
 
 Process:
 
@@ -371,7 +470,7 @@ The JWT expires after **1 hour**.
 
 The customer table uses quoted camelCase column names such as `"passwordHash"` and `"createdAt"`. These identifiers must be wrapped in double quotes in PostgreSQL queries to preserve their capitalization.
 
-# 12. Appointment Routes (`appointmentRoutes.js`)
+## 12. Appointment Routes — appointmentRoutes.js
 
 This file handles appointment requests for customers and businesses.
 
@@ -385,7 +484,7 @@ It includes routes for:
 
 The routes use `authMiddleware` to verify JWT tokens and `authorizeRole` to restrict access based on user roles.
 
-## 12.1 Create Appointment Request
+### 12.1 Create Appointment Request
 
 **Endpoint:** `POST /api/appointments`
 
@@ -413,9 +512,11 @@ A new request is inserted into `appointment_requests`. Its initial status is `pe
 
 - `201` – Request created successfully.
 - `400` – Invalid input or business ID.
+- `401` – Missing or invalid token.
+- `403` – User does not have the customer role.
 - `500` – Server error.
 
-## 12.2 Get Customer Requests
+### 12.2 Get Customer Requests
 
 **Endpoint:** `GET /api/appointments/my-requests`
 
@@ -432,7 +533,14 @@ Requests are ordered by `created_at` in descending order (newest first).
 
 The customer ID comes from `req.user.id`.
 
-## 12.3 Get Business Requests
+**Possible responses:**
+
+- `200` – Requests retrieved successfully.
+- `401` – Missing or invalid token.
+- `403` – User does not have the customer role.
+- `500` – Server error.
+
+### 12.3 Get Business Requests
 
 **Endpoint:** `GET /api/appointments/business-requests`
 
@@ -458,7 +566,15 @@ Requests are ordered by `created_at` in descending order.
 
 The business ID comes from `req.user.id`.
 
-## 12.4 Update Appointment Status
+**Possible responses:**
+
+- `200` – Requests retrieved successfully.
+- `400` – Invalid status.
+- `401` – Missing or invalid token.
+- `403` – User does not have the business role.
+- `500` – Server error.
+
+### 12.4 Update Appointment Status
 
 **Endpoint:** `PUT /api/appointments/:id/status`
 
@@ -499,10 +615,12 @@ If the update affects no rows, the route returns `404`.
 
 - `200` – Status updated successfully.
 - `400` – Invalid request ID, status, or appointment date.
+- `401` – Missing or invalid token.
+- `403` – User does not have the business role.
 - `404` – Appointment request not found or cannot be updated.
 - `500` – Server error.
 
-## 12.5 Cancel Appointment Request
+### 12.5 Cancel Appointment Request
 
 **Endpoint:** `PUT /api/appointments/:id/cancel`
 
@@ -532,10 +650,12 @@ If no matching request can be cancelled, the route returns `404`.
 
 - `200` – Request cancelled successfully.
 - `400` – Invalid appointment ID.
+- `401` – Missing or invalid token.
+- `403` – User does not have the customer role.
 - `404` – Request not found or cannot be cancelled.
 - `500` – Server error.
 
-## 12.6 Authentication and Ownership Checks
+### 12.6 Authentication and Ownership Checks
 
 The appointment routes use authentication, role authorization, and ownership checks.
 
