@@ -1,97 +1,171 @@
 # QueueLess
 
-**An appointment management system for small businesses.**
+**Appointment requests and waitlists for small businesses, without the back-and-forth.**
 
-QueueLess is a full-stack web application designed to help small businesses manage customer appointment requests and waiting lists.
+🔗 **Live demo:** [Try Queueless](https://queueless-fullstack.vercel.app/)
 
-The goal is to make the appointment process more transparent by allowing customers to submit requests and track their status instead of waiting without clear information.
+QueueLess is a full-stack web application that helps small businesses manage appointment requests. Customers browse businesses, submit a request with a preferred date range, and track its status online. Businesses review incoming requests and confirm, waitlist, or reject them.
+
+## Screenshots
+
+### Landing Page
+
+![Landing page](docs/screenshots/landing-page.png)
+
+### Customer
+
+| Find Businesses                                          | Request an Appointment                             |
+| -------------------------------------------------------- | -------------------------------------------------- |
+| ![Find businesses](docs/screenshots/find-businesses.png) | ![Request form](docs/screenshots/request-form.png) |
+
+| Customer Dashboard                                             |
+| -------------------------------------------------------------- |
+| ![Customer dashboard](docs/screenshots/customer-dashboard.png) |
+
+### Business
+
+| Business Dashboard                                             | Business Profile                                           |
+| -------------------------------------------------------------- | ---------------------------------------------------------- |
+| ![Business dashboard](docs/screenshots/business-dashboard.png) | ![Business profile](docs/screenshots/business-profile.png) |
+
+## The Problem
+
+Small businesses often handle appointments through calls and messages. Customers don't know whether their request was received, and both sides struggle to keep track of everything. QueueLess makes the process transparent and organized.
 
 ## Features
 
-### Current Development
+**Customers**
 
-- Customer registration and login
-- Business registration
-- Password hashing with bcrypt
-- JWT-based authentication
-- Appointment request management
-- PostgreSQL database integration
+- Register and log in
+- Browse the public business directory
+- Submit an appointment request with a service type, description, and preferred date range
+- Track request status: `pending`, `confirmed`, `waitlisted`, `rejected`, `cancelled`
+- Cancel their own requests
 
-### Planned Features
+**Businesses**
 
-- Role-based authorization for customers and business owners
-- Appointment request status management
-- Customer dashboard
-- Business dashboard
-- Waiting list management
+- Register and log in
+- Manage a public profile (phone, working hours, category, address, description)
+- View incoming requests, filtered by status
+- Confirm a request by assigning an appointment date and time, waitlist it, or reject it
+
+**Security**
+
+- Passwords hashed with bcrypt
+- JWT authentication (1-hour expiry)
+- Role-based authorization (`customer` / `business`)
+- Ownership checks, so users can only access their own requests
+- Parameterized SQL queries
 
 ## Tech Stack
 
-**Frontend**
+| Layer    | Technology                                                       |
+| -------- | ---------------------------------------------------------------- |
+| Frontend | HTML, CSS, JavaScript, Vite, Tailwind CSS                        |
+| Backend  | Node.js, Express.js                                              |
+| Database | PostgreSQL                                                       |
+| Auth     | JSON Web Tokens, bcrypt                                          |
+| Hosting  | vercel.com (frontend), vercel.com (backend), neon.com (database) |
 
-- JavaScript
-- Vite
-- Tailwind
-
-**Backend**
-
-- Node.js
-- Express.js
-- PostgreSQL
-- JWT
-- bcrypt
-
-## Project Structure
+## Architecture
 
 ```text
-QueueLess/
+Customer / Business
+        |
+   Frontend (Vite + Tailwind)
+        |
+      HTTP
+        |
+   Express API ── authMiddleware ── authorizeRole
+        |
+   PostgreSQL
+```
+
+```text
+queueless/
 ├── queueless-frontend/
 │   ├── src/
 │   └── package.json
-│
 ├── queueless-backend/
 │   ├── src/
-│   │   ├── config/
+│   │   ├── app.js
+│   │   ├── server.js
+│   │   ├── config/db.js
 │   │   ├── middleware/
+│   │   │   ├── authMiddleware.js
+│   │   │   └── authorizeRole.js
 │   │   └── routes/
+│   │       ├── appointmentRoutes.js
+│   │       ├── businessRoutes.js
+│   │       └── customerRoutes.js
 │   └── package.json
-│
+├── docs/
 └── README.md
 ```
 
-## Getting Started
+## API Overview
 
-### 1. Clone the repository
+| Method | Endpoint                              | Access   | Description                                               |
+| ------ | ------------------------------------- | -------- | --------------------------------------------------------- |
+| GET    | `/api/businesses`                     | Public   | List businesses                                           |
+| POST   | `/api/businesses`                     | Public   | Register a business                                       |
+| POST   | `/api/businesses/login`               | Public   | Business login                                            |
+| GET    | `/api/businesses/profile`             | Business | Get own profile                                           |
+| PUT    | `/api/businesses/profile`             | Business | Update own profile                                        |
+| POST   | `/api/customers`                      | Public   | Register a customer                                       |
+| POST   | `/api/customers/login`                | Public   | Customer login                                            |
+| POST   | `/api/appointments`                   | Customer | Create an appointment request                             |
+| GET    | `/api/appointments/my-requests`       | Customer | List own requests                                         |
+| PUT    | `/api/appointments/:id/cancel`        | Customer | Cancel own request                                        |
+| GET    | `/api/appointments/business-requests` | Business | List requests (optional `?status=`)                       |
+| PUT    | `/api/appointments/:id/status`        | Business | Update status (`appointment_at` required for `confirmed`) |
+
+Protected routes expect an `Authorization: Bearer <token>` header.
+
+## Database
+
+Three tables: `businesses`, `customer`, and `appointment_requests`, which links customers to businesses. Statuses and date ranges are validated with `CHECK` constraints. The full schema is in [`queueless-schema.sql`](queueless-schema.sql) and documented in [`docs/02-database-schema.md`](docs/02-database-schema.md).
+
+## Running Locally
+
+**Prerequisites:** Node.js, PostgreSQL
 
 ```bash
 git clone https://github.com/nasrinmgh/queueless.git
 cd queueless
 ```
 
-### 2. Backend Setup
+**1. Database**
+
+```bash
+createdb queueless
+psql -d queueless -f queueless-schema.sql
+```
+
+**2. Backend**
 
 ```bash
 cd queueless-backend
 npm install
 ```
 
-Create a `.env` file in the backend directory and configure your environment variables:
+Create `.env`:
 
 ```env
 PORT=3001
-DATABASE_URL=your_database_connection_string
+DB_USER=your_db_user
+DB_HOST=localhost
+DB_NAME=queueless
+DB_PASSWORD=your_db_password
+DB_PORT=5432
 JWT_SECRET=your_secret_key
 ```
-
-Start the development server:
 
 ```bash
 npm run dev
 ```
 
-### 3. Frontend Setup
-
-Open another terminal:
+**3. Frontend**
 
 ```bash
 cd queueless-frontend
@@ -99,9 +173,41 @@ npm install
 npm run dev
 ```
 
-## Project Status
+## Deployment
 
-QueueLess is currently under active development. New features and improvements are being implemented incrementally.
+| Part     | Platform           | Notes                                                                           |
+| -------- | ------------------ | ------------------------------------------------------------------------------- |
+| Frontend | YOUR_FRONTEND_HOST | Build with `npm run build`; set the API base URL to the deployed backend        |
+| Backend  | YOUR_BACKEND_HOST  | Set the environment variables listed above; CORS must allow the frontend origin |
+| Database | YOUR_DB_HOST       | Apply `queueless-schema.sql`                                                    |
+
+Never commit `.env` files or credentials.
+
+## Documentation
+
+- [Project overview](docs/01-project-overview.md)
+- [Database schema](docs/02-database-schema.md)
+- [Backend architecture](docs/03-backend-architecture.md)
+- [API documentation](docs/04-api-documentation.md)
+- [Frontend flow](docs/05-frontend-flow.md)
+
+## Known Limitations
+
+- No automated email notifications
+- Waitlist allocation is manual; automatic slot assignment is not implemented yet
+- No payments, reviews, or calendar integrations
+- Schema naming is inconsistent between tables (`password_hash` vs `passwordHash`); see the schema docs
+
+## Roadmap
+
+- Automatic waitlist promotion when a slot opens
+- Email notifications for status changes
+- Calendar integration
+- Consistent `snake_case` schema cleanup
+
+## Author
+
+Built by [nasrinmgh](https://github.com/nasrinmgh).
 
 ## License
 
