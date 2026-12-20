@@ -152,7 +152,7 @@ function getCancelLabel(status) {
 async function fetchRequests() {
   try {
     const response = await fetch(
-      `${API_BASE_URL}http:///api/appointments/my-requests`,
+      `${API_BASE_URL}/api/appointments/my-requests`,
       {
         headers: {
           Authorization: `Bearer ${token}`,
@@ -468,7 +468,7 @@ confirmCancelBtn.addEventListener("click", async () => {
 
   try {
     const response = await fetch(
-      `${API_BASE_URL}http:///api/appointments/${requestId}/cancel`,
+      `${API_BASE_URL}/api/appointments/${requestId}/cancel`,
       {
         method: "PUT",
         headers: {

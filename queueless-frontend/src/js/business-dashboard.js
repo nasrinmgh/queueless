@@ -837,14 +837,11 @@ import API_BASE_URL from "./config.js";
   // Load business profile
   async function fetchBusinessProfile() {
     try {
-      const response = await fetch(
-        `${API_BASE_URL}http:///api/businesses/profile`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
+      const response = await fetch(`${API_BASE_URL}/api/businesses/profile`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
         },
-      );
+      });
 
       const result = await response.json();
 
@@ -925,17 +922,14 @@ import API_BASE_URL from "./config.js";
     });
 
     try {
-      const response = await fetch(
-        `${API_BASE_URL}http:///api/businesses/profile`,
-        {
-          method: "PUT",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify(profileData),
+      const response = await fetch(`${API_BASE_URL}/api/businesses/profile`, {
+        method: "PUT",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
         },
-      );
+        body: JSON.stringify(profileData),
+      });
 
       const result = await response.json();
 
