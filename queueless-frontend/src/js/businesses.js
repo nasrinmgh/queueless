@@ -1,5 +1,19 @@
 import API_BASE_URL from "./config";
 
+function escapeHTML(value) {
+  return String(value ?? "").replace(
+    /[&<>"']/g,
+    (char) =>
+      ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;",
+      })[char],
+  );
+}
+
 const businessesGrid = document.getElementById("businesses-grid");
 const emptyState = document.getElementById("empty-state");
 
@@ -26,20 +40,20 @@ async function fetchBusinesses() {
         <div class="flex flex-col gap-gutter-sm">
 
           <span class="font-mono text-mono-sm text-status-pending">
-            ${business.service_category || "General Services"}
+            ${escapeHTML(business.service_category || "General Services")}
           </span>
 
           <h2 class="font-headline text-headline-md text-on-surface">
-            ${business.name}
+            ${escapeHTML(business.name)}
           </h2>
 
           <p class="font-body text-body-md text-on-surface-variant">
             <span class="material-symbols-outlined text-[16px]">location_on</span>
-            ${business.address || "Address not provided"}
+           ${escapeHTML(business.address || "Address not provided")}
           </p>
 
           <p class="font-body text-body-md text-on-surface-variant pt-1">
-            ${business.description || ""}
+            ${escapeHTML(business.description || "")}
           </p> 
 
         </div>
