@@ -1,4 +1,12 @@
 import API_BASE_URL from "./config.js";
+import {
+  animateIn,
+  closeModal as hideModal,
+  exitAndNavigate,
+  openModal as showModal,
+  setMenuOpen,
+  swapViews,
+} from "./ui/motion.js";
 
 // =====================================
 // QueueLess - Business Dashboard
@@ -79,10 +87,7 @@ import API_BASE_URL from "./config.js";
     localStorage.removeItem("token");
     localStorage.removeItem("user");
 
-    const modal = document.getElementById("session-expired-modal");
-
-    modal.classList.remove("hidden");
-    modal.classList.add("flex");
+    showModal(document.getElementById("session-expired-modal"));
   }
 
   // =====================================
@@ -93,6 +98,7 @@ import API_BASE_URL from "./config.js";
     navButtons.forEach((button) => {
       const isActive = button.dataset.nav === section;
 
+      button.classList.toggle("is-active", isActive);
       button.classList.toggle("bg-surface-container", isActive);
       button.classList.toggle("border-outline-variant", isActive);
       button.classList.toggle("text-on-surface", isActive);
@@ -134,6 +140,11 @@ import API_BASE_URL from "./config.js";
     profilePanel.classList.toggle("hidden", section !== "profile");
     settingsPanel.classList.toggle("hidden", section !== "settings");
 
+    if (page.showSummary) animateIn(summarySection);
+    if (page.showRequests) animateIn(requestsSection);
+    if (section === "profile") animateIn(profilePanel);
+    if (section === "settings") animateIn(settingsPanel);
+
     if (section === "profile") {
       fetchBusinessProfile();
     }
@@ -169,26 +180,14 @@ import API_BASE_URL from "./config.js";
   // Profile Dropdown
   // =====================================
 
-  function openProfileMenu() {
-    profileMenu.classList.remove("hidden");
-    profileBtn.setAttribute("aria-expanded", "true");
-  }
-
   function closeProfileMenu() {
-    profileMenu.classList.add("hidden");
-    profileBtn.setAttribute("aria-expanded", "false");
+    setMenuOpen(profileBtn, profileMenu, false);
   }
 
   profileBtn.addEventListener("click", (event) => {
     event.stopPropagation();
 
-    const isOpen = !profileMenu.classList.contains("hidden");
-
-    if (isOpen) {
-      closeProfileMenu();
-    } else {
-      openProfileMenu();
-    }
+    setMenuOpen(profileBtn, profileMenu);
   });
 
   // Profile dropdown shortcuts
@@ -213,17 +212,15 @@ import API_BASE_URL from "./config.js";
   // =====================================
 
   function openSidebar() {
-    sidebar.classList.remove("hidden");
-    sidebar.classList.add("flex");
-
-    sidebarBackdrop.classList.remove("hidden");
+    sidebar.classList.add("is-open");
+    sidebarBackdrop.classList.add("is-open");
+    openSidebarBtn.setAttribute("aria-expanded", "true");
   }
 
   function closeSidebar() {
-    sidebar.classList.add("hidden");
-    sidebar.classList.remove("flex");
-
-    sidebarBackdrop.classList.add("hidden");
+    sidebar.classList.remove("is-open");
+    sidebarBackdrop.classList.remove("is-open");
+    openSidebarBtn.setAttribute("aria-expanded", "false");
   }
 
   openSidebarBtn.addEventListener("click", openSidebar);
@@ -231,6 +228,13 @@ import API_BASE_URL from "./config.js";
   closeSidebarBtn.addEventListener("click", closeSidebar);
 
   sidebarBackdrop.addEventListener("click", closeSidebar);
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape" && sidebar.classList.contains("is-open")) {
+      closeSidebar();
+      openSidebarBtn.focus({ preventScroll: true });
+    }
+  });
 
   // =====================================
   // Request Filter Placeholder
@@ -249,7 +253,7 @@ import API_BASE_URL from "./config.js";
   const user = JSON.parse(localStorage.getItem("user") || "null");
 
   if (!token || !user || user.role !== "business") {
-    window.location.href = "/login/";
+    exitAndNavigate("/login/");
     return;
   }
 
@@ -424,7 +428,7 @@ import API_BASE_URL from "./config.js";
   <tr>
     <td colspan="6" class="px-gutter-lg py-12 text-center">
       <div class="flex flex-col items-center gap-gutter-md">
-        <span class="material-symbols-outlined text-[40px] text-on-surface-variant">
+        <span class="empty-state__icon material-symbols-outlined text-[28px] text-on-surface-variant" aria-hidden="true">
           event_busy
         </span>
 
@@ -436,9 +440,9 @@ import API_BASE_URL from "./config.js";
   </tr>
 `;
       mobileList.innerHTML = `
-  <div class="bg-surface-container-low border border-outline-variant rounded px-gutter-lg py-12 flex flex-col items-center gap-gutter-md text-center">
+  <div class="empty-state bg-surface-container-low border border-outline-variant rounded px-gutter-lg py-12 flex flex-col items-center gap-gutter-md text-center">
 
-    <span class="material-symbols-outlined text-[40px] text-on-surface-variant">
+    <span class="empty-state__icon material-symbols-outlined text-[28px] text-on-surface-variant" aria-hidden="true">
       event_busy
     </span>
 
@@ -452,7 +456,7 @@ import API_BASE_URL from "./config.js";
       return;
     }
 
-    filteredRequests.forEach((request) => {
+    filteredRequests.forEach((request, index) => {
       const id = request.id;
       const customer = escapeHTML(
         request.customer_name || `Customer #${request.customer_id}`,
@@ -511,7 +515,7 @@ import API_BASE_URL from "./config.js";
 
       // Mobile card
       mobileList.innerHTML += `
-      <article class="bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-sm">
+      <article class="mobile-card list-in bg-surface-container-low border border-outline-variant rounded p-gutter-md flex flex-col gap-gutter-sm" style="--i: ${index}">
 
         <div class="flex items-start justify-between gap-2">
           <h3 class="font-title text-title-md text-on-surface">
@@ -552,6 +556,8 @@ import API_BASE_URL from "./config.js";
 
     box.classList.toggle("hidden", !show);
     actions.classList.toggle("hidden", show);
+
+    if (show) animateIn(box);
   }
 
   // Open request details
@@ -591,7 +597,9 @@ import API_BASE_URL from "./config.js";
       confirmedBox.classList.remove("hidden");
 
       document.getElementById("biz-modal-confirmed-slot").textContent =
-        new Date(request.appointment_at).toLocaleString("en-GB");
+        new Date(request.appointment_at).toLocaleString("en-GB", {
+          timeZone: "Europe/Berlin",
+        });
     } else {
       confirmedBox.classList.add("hidden");
     }
@@ -636,7 +644,9 @@ import API_BASE_URL from "./config.js";
 
     showConfirmScheduleBox(canConfirm && startInConfirmMode);
 
-    document.getElementById("biz-detail-modal").classList.remove("hidden");
+    showModal(document.getElementById("biz-detail-modal"), {
+      onDismiss: closeDetailModal,
+    });
   }
 
   // Close modal
@@ -645,7 +655,7 @@ import API_BASE_URL from "./config.js";
 
     showConfirmScheduleBox(false);
 
-    document.getElementById("biz-detail-modal").classList.add("hidden");
+    hideModal(document.getElementById("biz-detail-modal"));
   }
 
   // Update request status through API
@@ -684,7 +694,9 @@ import API_BASE_URL from "./config.js";
       await fetchBusinessRequests();
     } catch (error) {
       console.error(error);
-      // alert(error.message);
+      alert(
+        "We couldn't update the request. Please refresh to check its status, then try again.",
+      );
     }
   }
 
@@ -763,24 +775,23 @@ import API_BASE_URL from "./config.js";
   // Filter buttons
   function setRequestFilter(filter) {
     activeFilter = filter;
+
+    document.querySelectorAll(".biz-filter-tab").forEach((tab) => {
+      const isActive = tab.dataset.filter === filter;
+
+      tab.setAttribute("aria-selected", String(isActive));
+      tab.classList.toggle("bg-secondary", isActive);
+      tab.classList.toggle("text-on-secondary", isActive);
+      tab.classList.toggle("text-on-surface-variant", !isActive);
+    });
+
     renderRequests();
   }
-
   document.querySelectorAll(".biz-filter-tab").forEach((tab) => {
     tab.addEventListener("click", () => {
-      document.querySelectorAll(".biz-filter-tab").forEach((item) => {
-        const isActive = item === tab;
-
-        item.setAttribute("aria-selected", String(isActive));
-        item.classList.toggle("bg-secondary", isActive);
-        item.classList.toggle("text-on-secondary", isActive);
-        item.classList.toggle("text-on-surface-variant", !isActive);
-      });
-
       setRequestFilter(tab.dataset.filter);
     });
   });
-
   // Load requests when dashboard opens
   fetchBusinessRequests();
 
@@ -791,11 +802,13 @@ import API_BASE_URL from "./config.js";
   const logoutBtn = document.getElementById("logout-btn");
   const mobileLogoutBtn = document.getElementById("mobile-logout-btn");
 
-  function logout() {
+  function logout(event) {
+    event?.preventDefault();
+
     localStorage.removeItem("token");
     localStorage.removeItem("user");
 
-    window.location.href = "/login/";
+    exitAndNavigate("/login/");
   }
 
   logoutBtn?.addEventListener("click", logout);
@@ -891,20 +904,18 @@ import API_BASE_URL from "./config.js";
       });
     } catch (error) {
       console.error(error);
-      //  alert(error.message);
+      alert("We couldn't load your profile. Please refresh the page.");
     }
   }
 
   // Show edit form
   editProfileBtn.addEventListener("click", () => {
-    profileReadonly.classList.add("hidden");
-    profileForm.classList.remove("hidden");
+    swapViews(profileReadonly, profileForm);
   });
 
   // Cancel editing
   cancelProfileBtn.addEventListener("click", () => {
-    profileForm.classList.add("hidden");
-    profileReadonly.classList.remove("hidden");
+    swapViews(profileForm, profileReadonly);
 
     fetchBusinessProfile();
   });
@@ -950,11 +961,12 @@ import API_BASE_URL from "./config.js";
         profileView[field].textContent = value || "-";
       });
 
-      profileForm.classList.add("hidden");
-      profileReadonly.classList.remove("hidden");
+      swapViews(profileForm, profileReadonly);
     } catch (error) {
       console.error(error);
-      //   alert(error.message);
+      alert(
+        "We couldn't save your profile. Please check your connection and try again.",
+      );
     }
   });
 

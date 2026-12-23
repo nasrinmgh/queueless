@@ -1,4 +1,10 @@
 import API_BASE_URL from "./config";
+import {
+  exitAndNavigate,
+  hideFormAlert,
+  setButtonLoading,
+  showFormAlert,
+} from "./ui/motion.js";
 
 const customerOption = document.querySelector('[data-account-type="customer"]');
 
@@ -88,13 +94,11 @@ const loginErrorText = document.querySelector("#login-error-text");
 
 function showError(message) {
   loginErrorText.textContent = message;
-  loginError.classList.remove("hidden");
-  loginError.classList.add("flex");
+  showFormAlert(loginError);
 }
 
 function hideError() {
-  loginError.classList.add("hidden");
-  loginError.classList.remove("flex");
+  hideFormAlert(loginError);
 }
 
 function validateForm() {
@@ -131,11 +135,9 @@ loginForm.addEventListener("submit", async (event) => {
       : `${API_BASE_URL}/api/businesses/login`;
 
   const submitButton = document.querySelector("#login-submit-btn");
-  const submitLabel = document.querySelector("#login-submit-label");
 
   try {
-    submitButton.disabled = true;
-    submitLabel.textContent = "Logging in ...";
+    setButtonLoading(submitButton, true, "Logging in...");
 
     const response = await fetch(endpoint, {
       method: "POST",
@@ -153,16 +155,17 @@ loginForm.addEventListener("submit", async (event) => {
     localStorage.setItem("token", data.token);
     localStorage.setItem("user", JSON.stringify(data.user));
 
+    setButtonLoading(submitButton, false);
+
     // Temporary redirect
-    if (selectedAccountType === "customer") {
-      window.location.href = "/customer-dashboard/";
-    } else {
-      window.location.href = "/business-dashboard/";
-    }
+    const dashboardUrl =
+      selectedAccountType === "customer"
+        ? "/customer-dashboard/"
+        : "/business-dashboard/";
+
+    exitAndNavigate(dashboardUrl);
   } catch (error) {
+    setButtonLoading(submitButton, false);
     showError(error.message);
-  } finally {
-    submitButton.disabled = false;
-    submitLabel.textContent = "Log in";
   }
 });

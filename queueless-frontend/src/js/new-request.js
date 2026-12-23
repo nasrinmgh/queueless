@@ -1,4 +1,10 @@
 import API_BASE_URL from "./config";
+import {
+  exitAndNavigate,
+  openModal,
+  setMenuOpen,
+  swapViews,
+} from "./ui/motion.js";
 
 const params = new URLSearchParams(window.location.search);
 const businessId = params.get("businessId");
@@ -22,18 +28,19 @@ function handleSessionExpired() {
   localStorage.removeItem("token");
   localStorage.removeItem("user");
 
-  const modal = document.getElementById("session-expired-modal");
-
-  modal.classList.remove("hidden");
-  modal.classList.add("flex");
+  openModal(document.getElementById("session-expired-modal"));
 }
 
 function loadCustomerInfo() {
   const user = JSON.parse(localStorage.getItem("user"));
 
   if (!user) {
-    window.location.href = "/login/";
+    exitAndNavigate("/login/");
     return;
+  }
+
+  if (user && user.role !== "customer") {
+    window.location.replace("/");
   }
 
   const customerName = document.getElementById("customer-name");
@@ -82,7 +89,7 @@ startDateInput.addEventListener("change", () => {
 
 async function loadSelectedBusiness() {
   if (!businessId) {
-    window.location.href = "/businesses/";
+    exitAndNavigate("/businesses/");
     return;
   }
 
@@ -98,7 +105,7 @@ async function loadSelectedBusiness() {
     const business = businesses.find((item) => String(item.id) === businessId);
 
     if (!business) {
-      window.location.href = "/businesses/";
+      exitAndNavigate("/businesses/");
       return;
     }
 
@@ -121,7 +128,7 @@ form.addEventListener("submit", async (event) => {
   const token = localStorage.getItem("token");
 
   if (!token) {
-    window.location.href = "/login/";
+    exitAndNavigate("/login/");
     return;
   }
 
@@ -193,8 +200,7 @@ form.addEventListener("submit", async (event) => {
     errorBox.classList.add("hidden");
     errorText.textContent = "";
 
-    formCard.classList.add("hidden");
-    confirmationCard.classList.remove("hidden");
+    swapViews(formCard, confirmationCard);
   } catch (error) {
     errorText.textContent = error.message;
     errorBox.classList.remove("hidden");
@@ -207,8 +213,7 @@ submitAnotherBtn.addEventListener("click", () => {
   errorBox.classList.add("hidden");
   errorText.textContent = "";
 
-  confirmationCard.classList.add("hidden");
-  formCard.classList.remove("hidden");
+  swapViews(confirmationCard, formCard);
 });
 
 // Profile dropdown
@@ -216,10 +221,7 @@ const profileMenuBtn = document.getElementById("profile-menu-btn");
 const profileDropdown = document.getElementById("profile-dropdown");
 
 profileMenuBtn?.addEventListener("click", () => {
-  const isExpanded = profileMenuBtn.getAttribute("aria-expanded") === "true";
-
-  profileMenuBtn.setAttribute("aria-expanded", String(!isExpanded));
-  profileDropdown?.classList.toggle("hidden");
+  setMenuOpen(profileMenuBtn, profileDropdown);
 });
 
 // Close dropdown when clicking outside
@@ -230,8 +232,7 @@ document.addEventListener("click", (event) => {
     !profileMenuBtn.contains(event.target) &&
     !profileDropdown.contains(event.target)
   ) {
-    profileDropdown.classList.add("hidden");
-    profileMenuBtn.setAttribute("aria-expanded", "false");
+    setMenuOpen(profileMenuBtn, profileDropdown, false);
   }
 });
 
@@ -240,10 +241,32 @@ const mobileNavToggle = document.getElementById("mobile-nav-toggle");
 const mobileNav = document.getElementById("mobile-nav");
 
 mobileNavToggle?.addEventListener("click", () => {
-  const isExpanded = mobileNavToggle.getAttribute("aria-expanded") === "true";
+  setMenuOpen(mobileNavToggle, mobileNav);
+});
 
-  mobileNavToggle.setAttribute("aria-expanded", String(!isExpanded));
-  mobileNav?.classList.toggle("hidden");
+document.addEventListener("click", (event) => {
+  if (
+    mobileNavToggle &&
+    mobileNav &&
+    !mobileNavToggle.contains(event.target) &&
+    !mobileNav.contains(event.target)
+  ) {
+    setMenuOpen(mobileNavToggle, mobileNav, false);
+  }
+});
+
+// Close mobile menu after selecting a link
+mobileNav?.querySelectorAll("a").forEach((link) => {
+  link.addEventListener("click", () => {
+    setMenuOpen(mobileNavToggle, mobileNav, false);
+  });
+});
+
+// Close profile dropdown after selecting an item
+profileDropdown?.querySelectorAll("a, button").forEach((item) => {
+  item.addEventListener("click", () => {
+    setMenuOpen(profileMenuBtn, profileDropdown, false);
+  });
 });
 
 // Logout
@@ -252,26 +275,8 @@ const logoutBtn = document.getElementById("logout-btn");
 logoutBtn?.addEventListener("click", () => {
   localStorage.removeItem("token");
   localStorage.removeItem("user");
-  window.location.href = "/login/";
-});
 
-/* Mobile navigation
-const mobileNavToggle = document.getElementById("mobile-nav-toggle");
-const mobileNav = document.getElementById("mobile-nav");
-
-mobileNavToggle.addEventListener("click", () => {
-  const isOpen = !mobileNav.classList.contains("hidden");
-
-  mobileNav.classList.toggle("hidden");
-  mobileNavToggle.setAttribute("aria-expanded", String(!isOpen));
-});
-*/
-// Close mobile menu after selecting a link
-mobileNav.querySelectorAll("a").forEach((link) => {
-  link.addEventListener("click", () => {
-    mobileNav.classList.add("hidden");
-    mobileNavToggle.setAttribute("aria-expanded", "false");
-  });
+  exitAndNavigate("/login/");
 });
 
 loadSelectedBusiness();

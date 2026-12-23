@@ -18,11 +18,11 @@
 </head>
 
 <body
-    class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
-    <div class="min-h-screen flex flex-col">
+    class="auth-page ambient-page bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+    <div class="page-shell min-h-screen flex flex-col">
 
         <!-- Header -->
-        <header class="border-b border-outline-variant bg-surface">
+        <header class="glass-header border-b border-outline-variant bg-surface">
             <div
                 class="max-w-[1200px] mx-auto px-gutter-md md:px-gutter-xl h-20 flex items-center justify-between gap-gutter-md">
 
@@ -41,7 +41,7 @@
 
                 <a href="/"
                     class="inline-flex items-center gap-1.5 font-label text-label-sm text-on-surface-variant hover:text-on-surface transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
-                    <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
+                    <span class="material-symbols-outlined text-[16px] icon-shift-left" aria-hidden="true">arrow_back</span>
                     <span>Back to homepage</span>
                 </a>
 
@@ -49,13 +49,18 @@
         </header>
 
         <!-- Sign Up Form -->
-        <main class="flex-1 flex items-center justify-center px-gutter-md py-12 md:py-16">
+        <main class="page-enter auth-main flex-1 flex items-center justify-center px-gutter-md py-12 md:py-16">
             <div style="width: 100%; max-width: 460px; margin: 0 auto;" class=" flex flex-col gap-gutter-lg">
 
                 <article
-                    class="bg-surface-container-low border border-outline-variant rounded p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-lg">
+                    class="auth-card bg-surface-container-low border border-outline-variant rounded p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-lg">
 
                     <header class="flex flex-col gap-gutter-xs pb-gutter-md border-b border-outline-variant">
+                        <span class="auth-kicker">
+                            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">auto_awesome</span>
+                            New with QueueLess
+                        </span>
+
                         <h1
                             class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
                             Create your account
@@ -92,7 +97,7 @@
 
                     <!-- Error Message -->
                     <div id="signup-error" role="alert"
-                        class="hidden bg-status-waitlisted-container border border-outline-variant rounded px-gutter-md py-3 items-start gap-gutter-sm">
+                        class="hidden form-alert bg-status-waitlisted-container border border-outline-variant rounded px-gutter-md py-3 items-start gap-gutter-sm">
                         <span
                             class="material-symbols-outlined text-[18px] text-on-status-waitlisted-container mt-0.5 shrink-0"
                             aria-hidden="true">
@@ -115,7 +120,7 @@
 
                             <input id="signup-name" name="name" type="text" autocomplete="name" required
                                 placeholder="Clara Lindqvist"
-                                class="w-full bg-surface border border-outline-variant rounded px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors duration-state-change" />
+                                class="form-field w-full bg-surface border border-outline-variant rounded px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors duration-state-change" />
                         </div>
 
                         <div class="flex flex-col gap-1.5">
@@ -125,7 +130,7 @@
 
                             <input id="signup-email" name="email" type="email" autocomplete="email" required
                                 placeholder="clara@example.eu"
-                                class="w-full bg-surface border border-outline-variant rounded px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors duration-state-change" />
+                                class="form-field w-full bg-surface border border-outline-variant rounded px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors duration-state-change" />
                         </div>
 
                         <div class="flex flex-col gap-1.5">
@@ -136,7 +141,7 @@
                             <div class="relative">
                                 <input id="signup-password" name="password" type="password" autocomplete="new-password"
                                     required placeholder="At least 8 characters"
-                                    class="w-full bg-surface border border-outline-variant rounded pl-3.5 pr-16 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors duration-state-change" />
+                                    class="form-field w-full bg-surface border border-outline-variant rounded pl-3.5 pr-16 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors duration-state-change" />
 
                                 <button type="button" data-toggle-target="signup-password" aria-label="Show password"
                                     aria-pressed="false"
@@ -154,7 +159,7 @@
                             <div class="relative">
                                 <input id="signup-confirm-password" name="confirm_password" type="password"
                                     autocomplete="new-password" required placeholder="Re-enter your password"
-                                    class="w-full bg-surface border border-outline-variant rounded pl-3.5 pr-16 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors duration-state-change" />
+                                    class="form-field w-full bg-surface border border-outline-variant rounded pl-3.5 pr-16 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary transition-colors duration-state-change" />
 
                                 <button type="button" data-toggle-target="signup-confirm-password"
                                     aria-label="Show confirm password" aria-pressed="false"
@@ -167,7 +172,8 @@
                         <div class="pt-gutter-xs">
                             <button id="signup-submit-btn" type="submit"
                                 class="w-full inline-flex items-center justify-center bg-primary text-on-primary px-gutter-lg py-3 rounded font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
-                                <span id="signup-submit-label">Create customer account</span>
+                                <span class="btn-spinner" aria-hidden="true"></span>
+                                <span id="signup-submit-label" data-btn-label>Create customer account</span>
                             </button>
                         </div>
 
@@ -189,7 +195,7 @@
         </main>
 
         <!-- Footer -->
-        <footer class="border-t border-outline-variant bg-surface">
+        <footer class="site-footer border-t border-outline-variant bg-surface">
             <div
                 class="max-w-[1200px] mx-auto px-gutter-md md:px-gutter-xl py-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
                 <span class="font-label text-label-sm text-on-surface-variant">

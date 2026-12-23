@@ -19,12 +19,12 @@
     <link rel="stylesheet" href="/src/css/style.css" />
 </head>
 
-<body class="bg-surface text-on-surface font-body antialiased">
+<body class="auth-page ambient-page bg-surface text-on-surface font-body antialiased">
 
-    <div class="min-h-screen flex flex-col">
+    <div class="page-shell min-h-screen flex flex-col">
 
         <!-- Header -->
-        <header class="border-b border-outline-variant bg-surface">
+        <header class="glass-header border-b border-outline-variant bg-surface">
             <div
                 class="max-w-[1200px] mx-auto px-gutter-md md:px-gutter-xl h-20 flex items-center justify-between gap-gutter-md">
 
@@ -40,7 +40,7 @@
 
                 <a href="/"
                     class="inline-flex items-center gap-1.5 font-label text-label-sm text-on-surface-variant hover:text-on-surface">
-                    <span class="material-symbols-outlined text-[16px]">arrow_back</span>
+                    <span class="material-symbols-outlined text-[16px] icon-shift-left" aria-hidden="true">arrow_back</span>
                     <span>Back to homepage</span>
                 </a>
 
@@ -48,14 +48,19 @@
         </header>
 
         <!-- Login Form -->
-        <main class="flex-1 flex items-center justify-center px-gutter-md py-12 md:py-20">
+        <main class="page-enter auth-main flex-1 flex items-center justify-center px-gutter-md py-12 md:py-20">
 
             <div style="width: 100%; max-width: 440px; margin: 0 auto;" class="flex flex-col gap-gutter-lg">
 
                 <article
-                    class="bg-surface-container-low border border-outline-variant rounded p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-lg">
+                    class="auth-card bg-surface-container-low border border-outline-variant rounded p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-lg">
 
                     <header class="flex flex-col gap-gutter-xs pb-gutter-md border-b border-outline-variant">
+
+                        <span class="auth-kicker">
+                            <span class="material-symbols-outlined text-[15px]" aria-hidden="true">verified_user</span>
+                            Secure access
+                        </span>
 
                         <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface">
                             Welcome back
@@ -100,7 +105,7 @@
 
                     <!-- Error Message -->
                     <div id="login-error" role="alert"
-                        class="hidden bg-status-waitlisted-container border border-outline-variant rounded px-gutter-md py-3 items-start gap-gutter-sm">
+                        class="hidden form-alert bg-status-waitlisted-container border border-outline-variant rounded px-gutter-md py-3 items-start gap-gutter-sm">
 
                         <span class="material-symbols-outlined text-[18px] text-on-status-waitlisted-container mt-0.5">
                             error
@@ -123,7 +128,7 @@
 
                             <input id="login-email" name="email" type="email" autocomplete="email" required
                                 placeholder="clara@example.eu"
-                                class="w-full bg-surface border border-outline-variant rounded px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" />
+                                class="form-field w-full bg-surface border border-outline-variant rounded px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" />
 
                         </div>
 
@@ -146,7 +151,7 @@
 
                                 <input id="login-password" name="password" type="password"
                                     autocomplete="current-password" required placeholder="Enter your password"
-                                    class="w-full bg-surface border border-outline-variant rounded pl-3.5 pr-16 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" />
+                                    class="form-field w-full bg-surface border border-outline-variant rounded pl-3.5 pr-16 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary" />
 
                                 <button type="button" id="toggle-login-password" aria-label="Show password"
                                     aria-pressed="false"
@@ -162,7 +167,8 @@
 
                             <button id="login-submit-btn" type="submit"
                                 class="w-full inline-flex items-center justify-center bg-primary text-on-primary px-gutter-lg py-3 rounded font-label text-label-lg hover:bg-secondary">
-                                <span id="login-submit-label">Log in</span>
+                                <span class="btn-spinner" aria-hidden="true"></span>
+                                <span id="login-submit-label" data-btn-label>Log in</span>
                             </button>
 
                         </div>
@@ -189,7 +195,7 @@
         </main>
 
         <!-- Footer -->
-        <footer class="border-t border-outline-variant bg-surface">
+        <footer class="site-footer border-t border-outline-variant bg-surface">
 
             <div
                 class="max-w-[1200px] mx-auto px-gutter-md md:px-gutter-xl py-gutter-lg flex items-center justify-between gap-gutter-md">

@@ -1,4 +1,10 @@
 import API_BASE_URL from "./config.js";
+import {
+  hideFormAlert,
+  setButtonLoading,
+  showFormAlert,
+  showToast,
+} from "./ui/motion.js";
 
 const signupForm = document.querySelector("#signup-form");
 
@@ -76,13 +82,11 @@ passwordToggles.forEach((button) => {
 
 function showError(message) {
   errorText.textContent = message;
-  errorBox.classList.remove("hidden");
-  errorBox.classList.add("flex");
+  showFormAlert(errorBox);
 }
 
 function hideError() {
-  errorBox.classList.add("hidden");
-  errorBox.classList.remove("flex");
+  hideFormAlert(errorBox);
 }
 
 // 4. Form validation
@@ -127,8 +131,7 @@ signupForm.addEventListener("submit", async (event) => {
       : `${API_BASE_URL}/api/businesses`;
 
   try {
-    submitButton.disabled = true;
-    submitLabel.textContent = "Creating account...";
+    setButtonLoading(submitButton, true, "Creating account...");
 
     const response = await fetch(endpoint, {
       method: "POST",
@@ -145,7 +148,7 @@ signupForm.addEventListener("submit", async (event) => {
     const data = await response.json();
 
     if (!response.ok) {
-      throw new Error(data.message || "Registration failed.");
+      throw new Error(data.error || "Registration failed.");
     }
 
     // Registration successful
@@ -162,14 +165,17 @@ signupForm.addEventListener("submit", async (event) => {
 
     hideError();
 
-    alert("Your account has been created successfully!");
+    showToast("Your account has been created successfully.");
+    setTimeout(() => {
+      window.location.assign("/login/");
+    }, 1500);
 
     console.log("Registration successful:", data);
   } catch (error) {
     showError(error.message);
     console.error("Registration error:", error);
   } finally {
-    submitButton.disabled = false;
+    setButtonLoading(submitButton, false);
 
     submitLabel.textContent =
       accountType === "customer"

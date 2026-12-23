@@ -1,7 +1,13 @@
+import {
+  exitAndNavigate,
+  prefersReducedMotion,
+  setMenuOpen,
+} from "./ui/motion.js";
+
 const app = document.querySelector("#app");
 
 app.innerHTML = `
- <header class="bg-ivory border-b border-stone">
+ <header class="glass-header bg-ivory border-b border-stone">
     <nav class="mx-auto max-w-7xl px-6 font-title">
 
         <!-- Main Header Row -->
@@ -48,20 +54,20 @@ app.innerHTML = `
                             --
                         </span>
                         <span id="auth-user-name">User</span>
-                        <span class="material-symbols-outlined text-[18px]">
+                        <span class="material-symbols-outlined text-[18px] chevron">
                             expand_more
                         </span>
                     </button>
 
                     <div id="auth-user-dropdown"
-                        class="hidden absolute right-0 mt-2 w-48 rounded-md border border-stone bg-ivory py-1 shadow-lg z-50">
+                        class="menu-pop absolute right-0 mt-2 w-48 rounded-md border border-stone bg-ivory py-1 shadow-lg z-50">
 
                         <a id="desktop-dashboard-link" href="/customer-dashboard/"
                             class="block px-4 py-2 text-charcoal hover:bg-stone">
                             Dashboard
                         </a>
                         <a id="desktop-businesses-link" href="/businesses/"
-                            class="hidden block px-4 py-2 text-charcoal hover:bg-stone"">
+                            class="hidden block px-4 py-2 text-charcoal hover:bg-stone">
                             <span data-design-text-token="label-lg">Find a Business</span>
                         </a>
                         <a id="desktop-profile-link" href="#" role="menuitem"
@@ -88,42 +94,44 @@ app.innerHTML = `
         </div>
 
         <!-- Mobile Navigation -->
-        <div id="mobile-nav" class="hidden md:hidden border-t border-stone py-4">
-            <div class="flex flex-col gap-4">
+        <div id="mobile-nav" class="collapse md:hidden">
+            <div class="collapse-inner">
+                <div class="flex flex-col gap-4 border-t border-stone py-4">
 
-                <a href="#how-it-works" class="text-charcoal">
-                    How it works
-                </a>
+                    <a href="#how-it-works" class="text-charcoal">
+                        How it works
+                    </a>
 
-                <a href="#for-businesses" class="text-charcoal">For businesses</a>
+                    <a href="#for-businesses" class="text-charcoal">For businesses</a>
 
-                <a id="mobile-dashboard-link" href="/customer-dashboard/"
-                    class="hidden text-charcoal">
-                    Dashboard
-                </a>
+                    <a id="mobile-dashboard-link" href="/customer-dashboard/"
+                        class="hidden text-charcoal">
+                        Dashboard
+                    </a>
 
-                <a id="mobile-businesses-link" href="/businesses/" class="hidden text-charcoal">
-                    Find a Business
-                </a>
+                    <a id="mobile-businesses-link" href="/businesses/" class="hidden text-charcoal">
+                        Find a Business
+                    </a>
 
-                <a id="mobile-profile-link" href="#" class="hidden text-charcoal">
-                    My Profile
-                </a>
+                    <a id="mobile-profile-link" href="#" class="hidden text-charcoal">
+                        My Profile
+                    </a>
 
-                <a href="/login/" id="mobile-login-link" class="text-charcoal">
-                    Log in
-                </a>
+                    <a href="/login/" id="mobile-login-link" class="text-charcoal">
+                        Log in
+                    </a>
 
-                <a href="/signup/" id="mobile-signup-link"
-                    class="text-charcoal">
-                    Get started
-                </a>
+                    <a href="/signup/" id="mobile-signup-link"
+                        class="text-charcoal">
+                        Get started
+                    </a>
 
-                <button id="mobile-logout-btn" type="button"
-                    class="hidden text-left text-charcoal">
-                    Log out
-                </button>
+                    <button id="mobile-logout-btn" type="button"
+                        class="hidden text-left text-charcoal">
+                        Log out
+                    </button>
 
+                </div>
             </div>
         </div>
 
@@ -131,42 +139,87 @@ app.innerHTML = `
 </header>
 
 
-  <main>
+  <main class="page-enter">
     
 
 <!-- Hero Section -->
-<section class="max-w-[1200px] mx-auto px-gutter-md md:px-gutter-xl pt-12 pb-section md:pt-20 md:pb-24">
+<section class="hero-stage">
+  <div class="hero-ambient" aria-hidden="true">
+    <div class="hero-mesh"></div>
+    <div class="hero-beam hero-beam--a"></div>
+    <div class="hero-beam hero-beam--b"></div>
+    <div class="hero-beam hero-beam--c"></div>
+    <div class="hero-orb hero-orb--a"></div>
+    <div class="hero-orb hero-orb--b"></div>
+    <div class="hero-orb hero-orb--c"></div>
+    <div class="hero-grid"></div>
+    <svg class="hero-trails" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="qlTrail" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#A65D43" stop-opacity="0" />
+          <stop offset="28%" stop-color="#A65D43" stop-opacity="0.65" />
+          <stop offset="52%" stop-color="#C98A4B" stop-opacity="0.9" />
+          <stop offset="74%" stop-color="#6F8474" stop-opacity="0.7" />
+          <stop offset="100%" stop-color="#6F8474" stop-opacity="0" />
+        </linearGradient>
+        <filter id="qlTrailGlow" x="-40%" y="-40%" width="180%" height="180%">
+          <feGaussianBlur stdDeviation="10" result="blur1" />
+          <feGaussianBlur stdDeviation="3.5" result="blur2" />
+          <feMerge>
+            <feMergeNode in="blur1" />
+            <feMergeNode in="blur2" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
+      </defs>
+      <g filter="url(#qlTrailGlow)">
+        <path class="hero-trail hero-trail--1" d="M-100,140 C280,-40 720,780 1520,260" stroke="url(#qlTrail)" />
+        <path class="hero-trail hero-trail--2" d="M-80,220 C320,20 700,820 1500,340" stroke="url(#qlTrail)" />
+        <path class="hero-trail hero-trail--3" d="M-60,300 C360,80 680,860 1480,420" stroke="url(#qlTrail)" />
+        <path class="hero-trail hero-trail--4" d="M-120,480 C400,180 640,920 1580,520" stroke="url(#qlTrail)" />
+        <path class="hero-trail--core" d="M-90,210 C320,10 740,800 1520,280" />
+      </g>
+    </svg>
+    <div class="hero-vignette"></div>
+  </div>
+
+  <div class="relative z-10 max-w-[1200px] mx-auto px-gutter-md md:px-gutter-xl pt-12 pb-section md:pt-20 md:pb-24">
   <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-xl lg:gap-12 items-start">
 
     <!-- Editorial Copy Column -->
-    <div class="lg:col-span-5 flex flex-col gap-gutter-lg pt-2">
+    <div class="hero-copy lg:col-span-5 flex flex-col gap-gutter-lg pt-2">
 
-      <h1 class="font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance">
-        Appointment requests, without the uncertainty.
+      <span class="eyebrow-pill reveal">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        Calm appointment requests
+      </span>
+
+      <h1 class="reveal font-display text-display-lg-mobile md:text-display-lg text-on-surface text-balance">
+        Appointment requests, <span class="text-gradient-warm">without the uncertainty.</span>
       </h1>
 
-      <p class="font-body text-body-lg text-on-surface-variant max-w-prose text-pretty">
+      <p class="reveal font-body text-body-lg text-on-surface-variant max-w-prose text-pretty">
         QueueLess helps customers request appointments and track their status, while giving small businesses a simple way to manage incoming requests.
       </p>
 
-      <div class="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
+      <div class="reveal flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
         <a
-          href="/register"
-          class="inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary px-gutter-lg py-3 rounded font-label text-label-lg transition-colors duration-150 ease-state-change hover:bg-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+          href="/signup/"
+          class="btn-glow inline-flex items-center justify-center gap-gutter-sm bg-primary text-on-primary px-gutter-lg py-3 rounded font-label text-label-lg transition-colors duration-150 ease-state-change hover:bg-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           Get started
-          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_forward</span>
+          <span class="material-symbols-outlined text-[18px] icon-shift" aria-hidden="true">arrow_forward</span>
         </a>
 
         <a
           href="#how-it-works"
-          class="inline-flex items-center justify-center bg-surface-container-low text-on-surface border border-outline-variant px-gutter-lg py-3 rounded font-label text-label-lg transition-colors duration-150 ease-state-change hover:bg-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
+          class="btn-soft inline-flex items-center justify-center bg-surface-container-low text-on-surface border border-outline-variant px-gutter-lg py-3 rounded font-label text-label-lg transition-colors duration-150 ease-state-change hover:bg-surface-container-high focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-secondary"
         >
           How it works
         </a>
       </div>
 
-      <div class="pt-gutter-md border-t border-outline-variant flex items-center gap-gutter-lg">
+      <div class="hero-trust reveal pt-gutter-md border-t border-outline-variant flex items-center gap-gutter-lg">
         <div class="flex flex-col">
           <span class="font-mono text-mono-sm text-on-surface">Customer</span>
           <span class="font-label text-label-sm text-on-surface-variant">Request appointments</span>
@@ -183,7 +236,8 @@ app.innerHTML = `
 
     <!-- Appointment Status Ledger -->
     <div class="lg:col-span-7 min-w-0">
-      <div class="bg-surface-container-low border border-outline-variant rounded overflow-hidden">
+      <div class="hero-visual reveal" style="--reveal-delay: 180ms">
+      <div class="ledger-card bg-surface-container-low border border-outline-variant rounded overflow-hidden">
 
         <!-- Ledger Header -->
         <div class="px-gutter-lg py-gutter-md border-b border-outline-variant bg-surface-container flex flex-wrap items-center justify-between gap-gutter-md">
@@ -201,7 +255,7 @@ app.innerHTML = `
           <div
             role="tablist"
             aria-label="Filter appointment requests"
-            class="flex flex-wrap items-center gap-1 bg-surface border border-outline-variant rounded p-1 min-w-0"
+            class="filter-shell flex flex-wrap items-center gap-1 bg-surface border border-outline-variant rounded p-1 min-w-0"
           >
             <button type="button" role="tab" aria-selected="true" data-filter="all"
               class="filter-tab px-2.5 py-1 rounded-sm font-label text-label-sm bg-secondary text-on-secondary">
@@ -316,7 +370,9 @@ app.innerHTML = `
 
       </div>
     </div>
+    </div>
 
+  </div>
   </div>
 </section>
 
@@ -324,20 +380,21 @@ app.innerHTML = `
 
     
 <!-- Three-Step How It Works Section -->
-<section id="how-it-works" class="border-t border-outline-variant bg-surface">
+<section id="how-it-works" class="warm-band border-t border-outline-variant">
   <div class="max-w-[1200px] mx-auto px-gutter-md md:px-gutter-xl py-section md:py-24">
 
-    <div class="max-w-xl mb-12">
+    <div class="max-w-2xl mb-12 flex flex-col gap-3 reveal">
+      <span class="section-eyebrow">How it works</span>
       <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
         Three simple steps from request to appointment.
       </h2>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-3 border-t border-b border-outline-variant divide-y md:divide-y-0 md:divide-x divide-outline-variant">
+    <div class="steps-grid grid grid-cols-1 md:grid-cols-3 border-t border-b border-outline-variant divide-y md:divide-y-0 md:divide-x divide-outline-variant">
 
       <!-- Step 1 -->
-      <div class="py-gutter-xl md:pr-gutter-xl flex flex-col gap-gutter-sm">
-        <span class="font-mono text-mono-sm text-status-pending">Step 1</span>
+      <div class="step-card reveal flex flex-col gap-gutter-sm" style="--reveal-delay: 0ms">
+        <span class="step-tag">Step 1</span>
 
         <h3 class="font-title text-title-lg text-on-surface">
           Create an account and request an appointment
@@ -349,8 +406,8 @@ app.innerHTML = `
       </div>
 
       <!-- Step 2 -->
-      <div class="py-gutter-xl md:px-gutter-xl flex flex-col gap-gutter-sm">
-        <span class="font-mono text-mono-sm text-status-pending">Step 2</span>
+      <div class="step-card reveal flex flex-col gap-gutter-sm" style="--reveal-delay: 90ms">
+        <span class="step-tag">Step 2</span>
 
         <h3 class="font-title text-title-lg text-on-surface">
           The business reviews the request
@@ -362,8 +419,8 @@ app.innerHTML = `
       </div>
 
       <!-- Step 3 -->
-      <div class="py-gutter-xl md:pl-gutter-xl flex flex-col gap-gutter-sm">
-        <span class="font-mono text-mono-sm text-status-pending">Step 3</span>
+      <div class="step-card reveal flex flex-col gap-gutter-sm" style="--reveal-delay: 180ms">
+        <span class="step-tag">Step 3</span>
 
         <h3 class="font-title text-title-lg text-on-surface">
           Stay informed about your request
@@ -381,28 +438,29 @@ app.innerHTML = `
 
     
 <!-- Features for Customers and Small Service Businesses -->
-<section id="for-businesses" class="border-t border-outline-variant bg-surface-container-low">
+<section id="for-businesses" class="features-band border-t border-outline-variant">
   <div class="max-w-[1200px] mx-auto px-gutter-md md:px-gutter-xl py-section md:py-24">
 
-    <div class="max-w-xl mb-12">
+    <div class="max-w-2xl mb-12 flex flex-col gap-3 reveal">
+      <span class="section-eyebrow">Built for both sides</span>
       <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
         Designed for both sides of the desk.
       </h2>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 border-t border-outline-variant divide-y md:divide-y-0 md:divide-x divide-outline-variant">
+    <div class="persona-grid grid grid-cols-1 md:grid-cols-2 border-t border-outline-variant divide-y md:divide-y-0 md:divide-x divide-outline-variant">
 
       <!-- For Customers -->
-      <div class="pt-gutter-xl pb-gutter-xl md:pr-12 flex flex-col gap-gutter-lg">
+      <div class="persona-card reveal flex flex-col gap-gutter-lg" style="--reveal-delay: 60ms">
 
         <div class="pb-gutter-md border-b border-outline-variant">
-          <span class="font-mono text-mono-sm text-status-pending">For customers</span>
+          <span class="font-mono text-mono-sm text-status-pending uppercase tracking-wider">For customers</span>
           <h3 class="font-headline text-headline-md text-on-surface mt-1">
             Clarity without calling
           </h3>
         </div>
 
-        <div class="flex flex-col gap-gutter-lg">
+        <div class="feature-list flex flex-col gap-gutter-lg">
 
           <div class="flex items-start gap-gutter-md">
             <span class="material-symbols-outlined text-[20px] text-primary mt-0.5" aria-hidden="true">visibility</span>
@@ -438,16 +496,16 @@ app.innerHTML = `
       </div>
 
       <!-- For Small Service Businesses -->
-      <div class="pt-gutter-xl pb-gutter-xl md:pl-12 flex flex-col gap-gutter-lg">
+      <div class="persona-card reveal flex flex-col gap-gutter-lg" style="--reveal-delay: 150ms">
 
         <div class="pb-gutter-md border-b border-outline-variant">
-          <span class="font-mono text-mono-sm text-status-pending">For businesses</span>
+          <span class="font-mono text-mono-sm text-status-pending uppercase tracking-wider">For businesses</span>
           <h3 class="font-headline text-headline-md text-on-surface mt-1">
             Control without admin
           </h3>
         </div>
 
-        <div class="flex flex-col gap-gutter-lg">
+        <div class="feature-list flex flex-col gap-gutter-lg">
 
           <div class="flex items-start gap-gutter-md">
             <span class="material-symbols-outlined text-[20px] text-primary mt-0.5" aria-hidden="true">inbox</span>
@@ -480,6 +538,7 @@ app.innerHTML = `
           </div>
 
         </div>
+
       </div>
 
     </div>
@@ -487,28 +546,79 @@ app.innerHTML = `
 </section>
 
 <!-- Clear Call-to-Action -->
-<section id="get-started" class="border-t border-outline-variant bg-surface">
-  <div class="max-w-[1200px] mx-auto px-gutter-md md:px-gutter-xl py-section md:py-24 flex flex-col md:flex-row md:items-end justify-between gap-gutter-xl">
+<section id="get-started" class="cta-wrap border-t border-outline-variant">
+  <div class="cta-card reveal">
+    <div class="cta-card__fx" aria-hidden="true">
+      <svg class="cta-trails" viewBox="0 0 1100 420" preserveAspectRatio="none">
+        <defs>
+          <linearGradient id="qlCtaTrail" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#C98A4B" stop-opacity="0" />
+            <stop offset="25%" stop-color="#C98A4B" stop-opacity="0.7" />
+            <stop offset="50%" stop-color="#E8B681" stop-opacity="0.9" />
+            <stop offset="75%" stop-color="#A65D43" stop-opacity="0.75" />
+            <stop offset="100%" stop-color="#A65D43" stop-opacity="0" />
+          </linearGradient>
+          <filter id="qlCtaTrailGlow" x="-50%" y="-50%" width="200%" height="200%">
+            <feGaussianBlur stdDeviation="15" result="blur1" />
+            <feGaussianBlur stdDeviation="5" result="blur2" />
+            <feMerge>
+              <feMergeNode in="blur1" />
+              <feMergeNode in="blur2" />
+              <feMergeNode in="SourceGraphic" />
+            </feMerge>
+          </filter>
+        </defs>
+        <g filter="url(#qlCtaTrailGlow)">
+          <path class="cta-trail cta-trail--1" d="M-100,50 C200,-50 600,500 1200,200" stroke="url(#qlCtaTrail)" />
+          <path class="cta-trail cta-trail--2" d="M-100,60 C200,-30 600,510 1200,215" stroke="url(#qlCtaTrail)" />
+          <path class="cta-trail cta-trail--3" d="M-100,70 C200,-10 600,520 1200,230" stroke="url(#qlCtaTrail)" />
+          <path class="cta-trail cta-trail--4" d="M-100,80 C200,10 600,530 1200,245" stroke="url(#qlCtaTrail)" />
+          <path class="cta-trail cta-trail--5" d="M-100,90 C200,30 600,540 1200,260" stroke="url(#qlCtaTrail)" />
+          <path class="cta-trail cta-trail--6" d="M-100,100 C200,50 600,550 1200,275" stroke="url(#qlCtaTrail)" />
+          <path class="cta-trail cta-trail--core" d="M-100,80 C200,-20 600,480 1200,220" />
+        </g>
+      </svg>
+      <div class="cta-glow cta-glow--a"></div>
+      <div class="cta-glow cta-glow--b"></div>
+      <div class="cta-particles" id="cta-particles"></div>
+    </div>
 
-    <div class="max-w-xl flex flex-col gap-gutter-md">
-      <h2 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance">
+    <div class="cta-card__content">
+      <span class="eyebrow-pill eyebrow--light">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        Ready when you are
+      </span>
+
+      <h2 class="cta-card__title">
         Bring calm to your booking desk.
       </h2>
 
-      <p class="font-body text-body-lg text-on-surface-variant text-pretty">
+      <p class="cta-card__lead">
         Give your customers a clearer way to request appointments and manage incoming requests with less uncertainty.
       </p>
-    </div>
 
-    <div class="flex flex-wrap items-center gap-gutter-md">
-      <a
-        href="/register"
-        class="inline-flex items-center justify-center bg-primary text-on-primary px-gutter-lg py-2.5 rounded font-label text-label-lg transition-colors duration-state-change ease-state-change hover:bg-secondary focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-      >
-        Create your account
-      </a>
-    </div>
+      <div class="cta-card__actions">
+        <a
+          href="/signup/"
+          class="btn-light inline-flex items-center justify-center gap-2 px-gutter-lg py-3 font-label text-label-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+        >
+          Create your account
+          <span class="material-symbols-outlined text-[18px] icon-shift" aria-hidden="true">arrow_forward</span>
+        </a>
+        <a
+          href="#how-it-works"
+          class="inline-flex items-center justify-center gap-2 rounded-full border border-white/20 px-gutter-lg py-3 font-label text-label-lg text-white/80 hover:text-white hover:border-white/40 transition-colors"
+        >
+          See how it works
+        </a>
+      </div>
 
+      <div class="cta-card__meta" aria-hidden="true">
+        <span>Clear status</span>
+        <span>Flexible dates</span>
+        <span>Built for small teams</span>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -516,7 +626,7 @@ app.innerHTML = `
 
  
 <!-- Minimal Footer -->
-<footer class="border-t border-outline-variant bg-surface">
+<footer class="site-footer border-t border-outline-variant bg-surface">
   <div class="max-w-[1200px] mx-auto px-gutter-md md:px-gutter-xl py-gutter-xl flex flex-col sm:flex-row items-start sm:items-center justify-between gap-gutter-lg">
 
     <div class="flex items-center gap-gutter-md">
@@ -605,7 +715,7 @@ if (token && user?.role === "customer") {
 function updateAuthUI() {
   const token = localStorage.getItem("token");
 
-  let user = null;
+  let user;
 
   try {
     user = JSON.parse(localStorage.getItem("user"));
@@ -671,10 +781,7 @@ updateAuthUI();
 
 // Desktop user dropdown
 userMenuBtn?.addEventListener("click", () => {
-  const isExpanded = userMenuBtn.getAttribute("aria-expanded") === "true";
-
-  userMenuBtn.setAttribute("aria-expanded", String(!isExpanded));
-  userDropdown?.classList.toggle("hidden");
+  setMenuOpen(userMenuBtn, userDropdown);
 });
 
 // Close desktop dropdown when clicking outside
@@ -685,65 +792,30 @@ document.addEventListener("click", (event) => {
     !userMenuBtn.contains(event.target) &&
     !userDropdown.contains(event.target)
   ) {
-    userDropdown.classList.add("hidden");
-    userMenuBtn.setAttribute("aria-expanded", "false");
+    setMenuOpen(userMenuBtn, userDropdown, false);
   }
 });
 
 // Mobile navigation
 mobileNavToggle?.addEventListener("click", () => {
-  const isExpanded = mobileNavToggle.getAttribute("aria-expanded") === "true";
+  setMenuOpen(mobileNavToggle, mobileNav);
+});
 
-  mobileNavToggle.setAttribute("aria-expanded", String(!isExpanded));
-  mobileNav?.classList.toggle("hidden");
+mobileNav?.querySelectorAll("a").forEach((link) => {
+  link.addEventListener("click", () => {
+    setMenuOpen(mobileNavToggle, mobileNav, false);
+  });
 });
 
 // Logout
 function logout() {
-  const mainContent = document.querySelector("main");
-
-  if (!mainContent) {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    window.location.href = "/";
-    return;
-  }
-
-  mainContent.classList.add("page-exit");
-
-  setTimeout(() => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    window.location.href = "/";
-  }, 280);
+  localStorage.removeItem("token");
+  localStorage.removeItem("user");
+  exitAndNavigate("/");
 }
 
 logoutBtn?.addEventListener("click", logout);
 mobileLogoutBtn?.addEventListener("click", logout);
-
-updateAuthUI();
-
-logoutBtn?.addEventListener("click", () => {
-  const mainContent = document.querySelector("main");
-
-  if (!mainContent) {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-    window.location.href = "/";
-    return;
-  }
-
-  mainContent.classList.add("page-exit");
-
-  setTimeout(() => {
-    localStorage.removeItem("token");
-    localStorage.removeItem("user");
-
-    window.location.href = "/";
-  }, 280);
-
-  updateAuthUI();
-});
 
 const tabs = document.querySelectorAll(".filter-tab");
 const rows = document.querySelectorAll(".request-row");
@@ -773,3 +845,26 @@ tabs.forEach((tab) => {
     });
   });
 });
+
+// Decorative floating particles in the closing call-to-action
+const ctaParticles = document.getElementById("cta-particles");
+
+if (ctaParticles && !prefersReducedMotion()) {
+  const particleCount = 22;
+
+  for (let index = 0; index < particleCount; index += 1) {
+    const particle = document.createElement("span");
+    const size = 2 + (index % 4);
+
+    particle.className = "cta-particle";
+    particle.setAttribute("aria-hidden", "true");
+    particle.style.left = `${(index * 37 + 11) % 100}%`;
+    particle.style.top = `${(index * 29 + 14) % 100}%`;
+    particle.style.width = `${size}px`;
+    particle.style.height = `${size}px`;
+    particle.style.animationDuration = `${7 + (index % 6) * 1.4}s`;
+    particle.style.animationDelay = `${(index * 0.7) % 8}s`;
+
+    ctaParticles.appendChild(particle);
+  }
+}

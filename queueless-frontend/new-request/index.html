@@ -28,11 +28,11 @@
 </head>
 
 <body
-    class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
-    <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    class="dashboard-page bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+    <div class="page-shell min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
         <!-- Top Navigation Bar (Shared Customer Shell) -->
-        <header class="border-b border-outline-variant bg-surface">
+        <header class="glass-header border-b border-outline-variant bg-surface">
             <div
                 class="max-w-[1200px] mx-auto px-gutter-md md:px-gutter-xl h-20 flex items-center justify-between gap-gutter-md">
                 <div class="flex items-center gap-gutter-xl">
@@ -77,12 +77,12 @@
                                 Customer
                             </span>
 
-                            <span class="material-symbols-outlined text-[18px] text-on-surface-variant"
+                            <span class="material-symbols-outlined text-[18px] text-on-surface-variant chevron"
                                 aria-hidden="true">expand_more</span>
                         </button>
 
                         <div id="profile-dropdown" role="menu"
-                            class="hidden absolute right-0 mt-2 w-48 bg-surface-container-low border border-outline-variant rounded py-1 z-20">
+                            class="menu-pop absolute right-0 mt-2 w-48 bg-surface-container-low border border-outline-variant rounded py-1 z-20">
 
                             <div class="px-3 py-2 border-b border-outline-variant sm:hidden">
                                 <p id="mobile-profile-name" class="font-label text-label-sm text-on-surface">
@@ -112,24 +112,27 @@
             </div>
 
             <!-- Mobile Navigation Drawer -->
-            <nav id="mobile-nav" aria-label="Mobile navigation"
-                class="hidden md:hidden border-t border-outline-variant bg-surface-container-low px-gutter-md py-gutter-md">
-                <div class="flex flex-col gap-gutter-sm">
-                    <a href="/customer-dashboard/"
-                        class="py-2 font-label text-label-lg text-on-surface-variant border-b border-outline-variant">
-                        <span>Dashboard</span>
-                    </a>
+            <nav id="mobile-nav" aria-label="Mobile navigation" class="collapse md:hidden bg-surface-container-low">
+                <div class="collapse-inner">
+                    <div class="border-t border-outline-variant px-gutter-md py-gutter-md">
+                        <div class="flex flex-col gap-gutter-sm">
+                            <a href="/customer-dashboard/"
+                                class="py-2 font-label text-label-lg text-on-surface-variant border-b border-outline-variant">
+                                <span>Dashboard</span>
+                            </a>
 
-                    <a href="/businesses/" class="py-2 font-label text-label-lg text-on-surface-variant">
-                        <span>Find a Business</span>
-                    </a>
+                            <a href="/businesses/" class="py-2 font-label text-label-lg text-on-surface-variant">
+                                <span>Find a Business</span>
+                            </a>
+                        </div>
+                    </div>
                 </div>
             </nav>
         </header>
 
 
         <!-- Main Content -->
-        <main class="flex-1">
+        <main class="page-enter flex-1">
             <div
                 class="max-w-[920px] mx-auto px-gutter-md md:px-gutter-xl py-gutter-xl md:py-12 flex flex-col gap-gutter-lg">
 
@@ -137,7 +140,8 @@
                 <div>
                     <a href="/businesses/"
                         class="inline-flex items-center gap-1.5 font-label text-label-sm text-on-surface-variant hover:text-on-surface transition-colors duration-state-change">
-                        <span class="material-symbols-outlined text-[16px]" aria-hidden="true">arrow_back</span>
+                        <span class="material-symbols-outlined text-[16px] icon-shift-left"
+                            aria-hidden="true">arrow_back</span>
                         <span data-design-text-token="label-sm">Back to businesses</span>
                     </a>
                 </div>
@@ -149,7 +153,7 @@
                     <aside class="lg:col-span-5">
                         <article data-component-id="card-outlined" data-component-type="card"
                             data-component-variant="outlined"
-                            class="bg-surface-container-low border border-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-md">
+                            class="biz-summary-panel bg-surface-container-low border border-outline-variant rounded p-gutter-lg flex flex-col gap-gutter-md">
                             <div class="flex flex-col gap-1 pb-gutter-md border-b border-outline-variant">
                                 <span id="biz-category" class="font-mono text-mono-sm text-status-pending"
                                     data-design-text-token="mono-sm">Bicycle Repair &amp; Diagnostics</span>
@@ -187,8 +191,9 @@
                     <section class="lg:col-span-7">
                         <article id="request-form-card" data-component-id="card-outlined" data-component-type="card"
                             data-component-variant="outlined"
-                            class="bg-surface-container-low border border-outline-variant rounded p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-lg">
+                            class="form-panel bg-surface-container-low border border-outline-variant rounded p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-lg">
                             <header class="flex flex-col gap-1 pb-gutter-md border-b border-outline-variant">
+                                <span class="section-eyebrow">New request</span>
                                 <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance"
                                     data-design-text-token="headline-lg">
                                     New Appointment Request
@@ -219,9 +224,9 @@
                                     <label for="req-service-type" class="font-label text-label-sm text-on-surface">
                                         Service Type
                                     </label>
-                                    <input id="req-service-type" name="serviceType" type="text" required
+                                    <input id="req-service-type" name="serviceType" type="text" maxlength="100" required
                                         placeholder="e.g. Brake Repair"
-                                        class="w-full bg-surface border border-outline-variant rounded px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                                        class="form-field w-full bg-surface border border-outline-variant rounded px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
                                 </div>
 
                                 <!-- Description -->
@@ -231,7 +236,7 @@
                                     </label>
                                     <textarea id="req-description" name="description" rows="3"
                                         placeholder="Describe the issue or provide additional details..."
-                                        class="w-full bg-surface border border-outline-variant rounded px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"></textarea>
+                                        class="form-field w-full bg-surface border border-outline-variant rounded px-3.5 py-2.5 font-body text-body-md text-on-surface placeholder:text-on-surface-variant/60 focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"></textarea>
                                 </div>
 
 
@@ -242,7 +247,7 @@
                                             Preferred start date
                                         </label>
                                         <input id="req-start-date" name="startDate" type="date" required
-                                            class="w-full bg-surface border border-outline-variant rounded px-3.5 py-2.5 font-mono text-mono-sm text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                                            class="form-field w-full bg-surface border border-outline-variant rounded px-3.5 py-2.5 font-mono text-mono-sm text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
                                     </div>
 
                                     <div class="flex flex-col gap-1.5">
@@ -251,7 +256,7 @@
                                             Preferred end date
                                         </label>
                                         <input id="req-end-date" name="endDate" type="date" required
-                                            class="w-full bg-surface border border-outline-variant rounded px-3.5 py-2.5 font-mono text-mono-sm text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                                            class="form-field w-full bg-surface border border-outline-variant rounded px-3.5 py-2.5 font-mono text-mono-sm text-on-surface focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
                                     </div>
                                 </div>
 
@@ -259,13 +264,15 @@
                                     class="pt-gutter-md border-t border-outline-variant flex flex-wrap items-center justify-end gap-gutter-sm">
                                     <a href="/businesses/" data-component-id="button-secondary"
                                         data-component-type="button" data-component-variant="secondary"
-                                        class="px-gutter-lg py-2.5 rounded border border-outline-variant bg-surface text-on-surface font-label text-label-lg hover:bg-surface-container transition-colors duration-state-change">
+                                        class="btn-soft px-gutter-lg py-2.5 rounded border border-outline-variant bg-surface text-on-surface font-label text-label-lg hover:bg-surface-container transition-colors duration-state-change">
                                         <span data-design-text-token="label-lg">Cancel</span>
                                     </a>
                                     <button type="submit" data-component-id="button-primary"
                                         data-component-type="button" data-component-variant="primary"
-                                        class="px-gutter-lg py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-secondary transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
+                                        class="btn-glow inline-flex items-center justify-center gap-2 px-gutter-lg py-2.5 rounded bg-primary text-on-primary font-label text-label-lg hover:bg-secondary transition-colors duration-state-change focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
                                         <span data-design-text-token="label-lg">Submit request</span>
+                                        <span class="material-symbols-outlined text-[18px] icon-shift"
+                                            aria-hidden="true">arrow_forward</span>
                                     </button>
                                 </div>
                             </form>
@@ -274,7 +281,7 @@
                         <!-- Confirmation State (Shown after submit) -->
                         <article id="request-confirmation-card" data-component-id="card-outlined-confirmation"
                             data-component-type="card" data-component-variant="outlined"
-                            class="hidden bg-surface-container-low border border-outline-variant rounded p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-lg">
+                            class="success-panel hidden bg-surface-container-low border border-outline-variant rounded p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-lg">
                             <header
                                 class="flex items-start justify-between gap-gutter-md pb-gutter-md border-b border-outline-variant">
                                 <div class="flex flex-col gap-1">
@@ -312,13 +319,15 @@
                                 class="pt-gutter-md border-t border-outline-variant flex flex-wrap items-center justify-end gap-gutter-sm">
 
                                 <button id="submit-another-request-btn" type="button"
-                                    class="px-gutter-lg py-2.5 rounded border border-outline-variant bg-surface text-on-surface font-label text-label-lg hover:bg-surface-container transition-colors duration-state-change">
+                                    class="btn-soft px-gutter-lg py-2.5 rounded border border-outline-variant bg-surface text-on-surface font-label text-label-lg hover:bg-surface-container transition-colors duration-state-change">
                                     Submit Another Request
                                 </button>
 
                                 <a href="/customer-dashboard/"
-                                    class="inline-flex items-center justify-center bg-primary text-on-primary px-gutter-lg py-2.5 rounded font-label text-label-lg hover:bg-secondary transition-colors duration-state-change">
+                                    class="btn-glow inline-flex items-center justify-center gap-2 bg-primary text-on-primary px-gutter-lg py-2.5 rounded font-label text-label-lg hover:bg-secondary transition-colors duration-state-change">
                                     <span data-design-text-token="label-lg">View in Dashboard</span>
+                                    <span class="material-symbols-outlined text-[18px] icon-shift"
+                                        aria-hidden="true">arrow_forward</span>
                                 </a>
 
                             </div>
@@ -330,7 +339,7 @@
         </main>
 
         <!-- Minimal Footer (Shared Customer Shell) -->
-        <footer class="border-t border-outline-variant bg-surface">
+        <footer class="site-footer border-t border-outline-variant bg-surface">
             <div
                 class="max-w-[1200px] mx-auto px-gutter-md md:px-gutter-xl py-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
                 <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">© 2026
@@ -350,10 +359,11 @@
 
     <!-- Session Expired Modal -->
     <div id="session-expired-modal" role="dialog" aria-modal="true" aria-labelledby="session-expired-title"
-        class="hidden fixed inset-0 z-50 bg-charcoal/40 items-center justify-center p-gutter-md">
+        aria-hidden="true" data-modal-static
+        class="modal fixed inset-0 z-50 bg-charcoal/40 items-center justify-center p-gutter-md">
 
         <div
-            class="w-full max-w-[460px] bg-surface-container-low border border-outline-variant rounded p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-lg">
+            class="modal-panel w-full max-w-[460px] bg-surface-container-low border border-outline-variant rounded p-gutter-lg md:p-gutter-xl flex flex-col gap-gutter-lg">
 
             <header class="flex flex-col items-center text-center gap-3">
                 <div class="w-12 h-12 rounded-full bg-[#FBF5EA] flex items-center justify-center">
@@ -372,7 +382,7 @@
             </header>
 
             <footer class="flex justify-center">
-                <a href="../login/QueueLessLogin.html"
+                <a href="/login/"
                     class="w-full text-center px-gutter-md py-2 bg-[#A65D43] text-white rounded font-label text-label-md hover:opacity-90">
                     Log in again
                 </a>

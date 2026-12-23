@@ -1,3 +1,9 @@
+import {
+  hideFormAlert,
+  setButtonLoading,
+  showFormAlert,
+} from "./ui/motion.js";
+
 const accountTypeButtons = document.querySelectorAll("[data-account-type]");
 
 let selectedAccountType = "customer";
@@ -39,13 +45,11 @@ const recoveryErrorText = document.querySelector("#recovery-error-text");
 
 function showError(message) {
   recoveryErrorText.textContent = message;
-  recoveryError.classList.remove("hidden");
-  recoveryError.classList.add("flex");
+  showFormAlert(recoveryError);
 }
 
 function hideError() {
-  recoveryError.classList.add("hidden");
-  recoveryError.classList.remove("flex");
+  hideFormAlert(recoveryError);
 }
 
 function validateForm() {
@@ -65,6 +69,10 @@ function validateForm() {
   return true;
 }
 
+const requestCard = document.querySelector("#recovery-request-card");
+const confirmationCard = document.querySelector("#recovery-confirmation-card");
+const submitButton = document.querySelector("#recovery-submit-btn");
+
 recoveryForm.addEventListener("submit", (event) => {
   event.preventDefault();
 
@@ -74,18 +82,18 @@ recoveryForm.addEventListener("submit", (event) => {
     accountType: selectedAccountType,
     email: emailInput.value.trim().toLowerCase(),
   });
-});
 
-const requestCard = document.querySelector("#recovery-request-card");
-const confirmationCard = document.querySelector("#recovery-confirmation-card");
+  setButtonLoading(submitButton, true, "Sending...");
 
-recoveryForm.addEventListener("submit", (event) => {
-  event.preventDefault();
+  window.setTimeout(() => {
+    setButtonLoading(submitButton, false);
 
-  if (!validateForm()) return;
+    requestCard.classList.add("hidden");
 
-  requestCard.classList.add("hidden");
-
-  confirmationCard.classList.remove("hidden");
-  confirmationCard.classList.add("flex");
+    confirmationCard.classList.remove("hidden");
+    confirmationCard.classList.add("flex");
+    confirmationCard.classList.remove("view-enter");
+    void confirmationCard.offsetWidth;
+    confirmationCard.classList.add("view-enter");
+  }, 300);
 });

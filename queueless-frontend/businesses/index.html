@@ -125,11 +125,11 @@
 </head>
 
 <body
-    class="bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
-    <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    class="ambient-page bg-surface text-on-surface font-body antialiased selection:bg-primary-container selection:text-on-primary-container">
+    <div class="page-shell min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
 
         <!-- Top Navigation Bar (Shared Customer Shell) -->
-        <header class="border-b border-outline-variant bg-surface">
+        <header class="glass-header border-b border-outline-variant bg-surface">
             <div
                 class="max-w-[1200px] mx-auto px-gutter-md md:px-gutter-xl h-20 flex items-center justify-between gap-gutter-md">
                 <div class="flex items-center gap-gutter-xl">
@@ -177,13 +177,13 @@
                                 Customer
                             </span>
 
-                            <span class="material-symbols-outlined text-[18px] text-on-surface-variant">
+                            <span class="material-symbols-outlined text-[18px] text-on-surface-variant chevron">
                                 expand_more
                             </span>
                         </button>
 
                         <div id="profile-dropdown" role="menu"
-                            class="hidden absolute right-0 mt-2 w-48 bg-surface-container-low border border-outline-variant rounded py-1 z-20">
+                            class="menu-pop absolute right-0 mt-2 w-48 bg-surface-container-low border border-outline-variant rounded py-1 z-20">
 
                             <div class="px-3 py-2 border-b border-outline-variant sm:hidden">
                                 <p id="mobile-profile-name" class="font-label text-label-sm text-on-surface">
@@ -218,39 +218,41 @@
 
             </div>
             <!-- Mobile Navigation -->
-            <nav id="mobile-nav" aria-label="Mobile navigation"
-                class="hidden md:hidden border-t border-outline-variant bg-surface-container-low px-gutter-md py-gutter-md">
+            <nav id="mobile-nav" aria-label="Mobile navigation" class="collapse md:hidden bg-surface-container-low">
 
-                <div class="flex flex-col gap-gutter-sm">
+                <div class="collapse-inner">
+                    <div class="border-t border-outline-variant px-gutter-md py-gutter-md">
+                        <div class="flex flex-col gap-gutter-sm">
 
-                    <a href="/customer-dashboard/"
-                        class="py-2 font-label text-label-lg text-on-surface border-b border-outline-variant">
-                        Dashboard
-                    </a>
-                    <!--
-                    <a href="#" class="py-2 font-label text-label-lg text-on-surface border-b border-outline-variant">
-                        My Profile
-                    </a>
-                    -->
-                    <button id="mobile-logout-btn" type="button"
-                        class="py-2 text-left font-label text-label-lg text-status-rejected">
-                        Log out
-                    </button>
+                            <a href="/customer-dashboard/"
+                                class="py-2 font-label text-label-lg text-on-surface border-b border-outline-variant">
+                                Dashboard
+                            </a>
+                            <!--
+                            <a href="#" class="py-2 font-label text-label-lg text-on-surface border-b border-outline-variant">
+                                My Profile
+                            </a>
+                            -->
+                            <button id="mobile-logout-btn" type="button"
+                                class="py-2 text-left font-label text-label-lg text-status-rejected">
+                                Log out
+                            </button>
 
+                        </div>
+                    </div>
                 </div>
             </nav>
 
         </header>
 
-        </header>
-
         <!-- Main Content -->
-        <main class="flex-1">
+        <main class="page-enter flex-1">
             <div
                 class="max-w-[1200px] mx-auto px-gutter-md md:px-gutter-xl py-gutter-xl md:py-12 flex flex-col gap-gutter-xl">
 
                 <!-- Page Introduction -->
-                <section class="flex flex-col gap-gutter-xs pb-gutter-lg border-b border-outline-variant">
+                <section class="page-hero reveal flex flex-col gap-gutter-xs">
+                    <span class="section-eyebrow">Directory</span>
                     <h1 class="font-headline text-headline-lg-mobile md:text-headline-lg text-on-surface text-balance"
                         data-design-text-token="headline-lg">
                         Find a Business
@@ -267,11 +269,11 @@
 
                 <!-- Empty State -->
                 <section id="empty-state"
-                    class="hidden bg-surface-container-low border border-outline-variant rounded px-gutter-lg py-12">
+                    class="empty-state hidden bg-surface-container-low border border-outline-variant rounded px-gutter-lg py-12">
 
                     <div class="flex flex-col items-center text-center gap-gutter-md">
 
-                        <span class="material-symbols-outlined text-[40px] text-on-surface-variant">
+                        <span class="empty-state__icon material-symbols-outlined text-[28px] text-on-surface-variant">
                             storefront
                         </span>
 
@@ -286,7 +288,7 @@
         </main>
 
         <!-- Minimal Footer (Shared Customer Shell) -->
-        <footer class="border-t border-outline-variant bg-surface">
+        <footer class="site-footer border-t border-outline-variant bg-surface">
             <div
                 class="max-w-[1200px] mx-auto px-gutter-md md:px-gutter-xl py-gutter-lg flex flex-col sm:flex-row items-center justify-between gap-gutter-md">
                 <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">© 2026
