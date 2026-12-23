@@ -78,6 +78,7 @@ function selectAccountType(type) {
 accountOptions.forEach((option) => {
   option.addEventListener("click", () => {
     selectAccountType(option.dataset.accountType);
+    applyDemoCredentials(option.dataset.accountType, { onlyIfUnchanged: true });
   });
 });
 
@@ -105,13 +106,34 @@ const loginForm = document.querySelector("#login-form");
 const emailInput = document.querySelector("#login-email");
 
 // Pre-fill demo credentials without adding any extra controls to the page.
+// The existing account-type selector can also switch between the two demo
+// accounts as long as the visitor has not typed custom credentials.
+function applyDemoCredentials(accountType, { onlyIfUnchanged = false } = {}) {
+  const demoAccount = DEMO_ACCOUNTS[accountType];
+  if (!demoAccount) return;
+
+  if (onlyIfUnchanged) {
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
+    const hasCustomInput =
+      (email !== "" || password !== "") &&
+      !Object.values(DEMO_ACCOUNTS).some(
+        (account) => email === account.email && password === account.password,
+      );
+
+    if (hasCustomInput) return;
+  }
+
+  emailInput.value = demoAccount.email;
+  passwordInput.value = demoAccount.password;
+}
+
 const demoParam = new URLSearchParams(window.location.search).get("demo");
 const demoAccount =
   demoParam === "customer" ? DEMO_ACCOUNTS.customer : DEMO_ACCOUNTS.business;
 
 selectAccountType(demoAccount.accountType);
-emailInput.value = demoAccount.email;
-passwordInput.value = demoAccount.password;
+applyDemoCredentials(demoAccount.accountType);
 
 const loginError = document.querySelector("#login-error");
 const loginErrorText = document.querySelector("#login-error-text");
