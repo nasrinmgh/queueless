@@ -14,6 +14,21 @@ const accountOptions = [customerOption, businessOption];
 
 let selectedAccountType = "customer";
 
+// Public demo credentials. The login page pre-fills the demo business account
+// by default; open /login?demo=customer to pre-fill the demo customer instead.
+const DEMO_ACCOUNTS = {
+  business: {
+    email: "business@queueless.demo",
+    password: "Business@Demo123",
+    accountType: "business",
+  },
+  customer: {
+    email: "customer@queueless.demo",
+    password: "Customer@Demo123",
+    accountType: "customer",
+  },
+};
+
 function selectAccountType(type) {
   selectedAccountType = type;
 
@@ -88,6 +103,15 @@ passwordToggle.addEventListener("click", () => {
 
 const loginForm = document.querySelector("#login-form");
 const emailInput = document.querySelector("#login-email");
+
+// Pre-fill demo credentials without adding any extra controls to the page.
+const demoParam = new URLSearchParams(window.location.search).get("demo");
+const demoAccount =
+  demoParam === "customer" ? DEMO_ACCOUNTS.customer : DEMO_ACCOUNTS.business;
+
+selectAccountType(demoAccount.accountType);
+emailInput.value = demoAccount.email;
+passwordInput.value = demoAccount.password;
 
 const loginError = document.querySelector("#login-error");
 const loginErrorText = document.querySelector("#login-error-text");

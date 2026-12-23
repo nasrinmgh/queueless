@@ -126,6 +126,26 @@ Protected routes expect an `Authorization: Bearer <token>` header.
 
 Three tables: `businesses`, `customer`, and `appointment_requests`, which links customers to businesses. Statuses and date ranges are validated with `CHECK` constraints. The full schema is in [`queueless-schema.sql`](queueless-schema.sql) and documented in [`docs/02-database-schema.md`](docs/02-database-schema.md).
 
+## Demo Accounts
+
+Two public demo accounts are available for quick evaluation. Each is seeded only if its email is not already present, so existing accounts and profiles are never overwritten. The seed also creates fictional appointment requests between the demo customer and demo business.
+
+| Role     | Email                      | Password           | Login page                              |
+| -------- | -------------------------- | ------------------ | --------------------------------------- |
+| Business | `business@queueless.demo`  | `Business@Demo123` | `/login` (pre-filled by default)        |
+| Customer | `customer@queueless.demo`  | `Customer@Demo123` | `/login?demo=customer` (pre-filled)     |
+
+The login page pre-fills the business demo credentials by default. To pre-fill the customer demo credentials instead, open `/login?demo=customer` (or `/login/?demo=customer`). Both accounts authenticate through the existing login API and redirect to their respective dashboards.
+
+Seed the demo data (from `queueless-backend`) against the database configured in `.env` (local PostgreSQL or a Neon `DATABASE_URL`):
+
+```bash
+cd queueless-backend
+npm run seed:demo
+```
+
+The seed is idempotent: re-running it skips accounts and sample requests that already exist. It does **not** reset demo data on login. Changes made while exploring the demo persist, and existing demo records are never overwritten or updated by the seed. Because the demo accounts are public and shared, multiple visitors can see or change the same demo records; if sample requests are deleted, re-running the seed inserts them again, while modified requests remain as changed. Fully resetting the demo requires manually removing the demo business, demo customer, and their appointment requests (deleting the business cascades its requests) and running the seed again.
+
 ## Running Locally
 
 **Prerequisites:** Node.js, PostgreSQL

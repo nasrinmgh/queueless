@@ -556,10 +556,42 @@ import {
   // 15. Profile dropdown
   const profileMenuBtn = document.getElementById("profile-menu-btn");
   const profileDropdown = document.getElementById("profile-dropdown");
+  const profileLink = document.getElementById("profile-link");
+  const profileModal = document.getElementById("profile-modal");
+  const profileModalInitials = document.getElementById("profile-modal-initials");
+  const customerProfileName = document.getElementById("customer-profile-name");
+  const customerProfileEmail = document.getElementById("customer-profile-email");
 
   profileMenuBtn?.addEventListener("click", () => {
     setMenuOpen(profileMenuBtn, profileDropdown);
   });
+
+  function openProfileModal() {
+    if (customerProfileName) customerProfileName.textContent = customerName;
+    if (customerProfileEmail) {
+      customerProfileEmail.textContent = user?.email || "Not provided";
+    }
+    if (profileModalInitials) profileModalInitials.textContent = initials || "--";
+
+    setMenuOpen(profileMenuBtn, profileDropdown, false);
+    showModal(profileModal, { onDismiss: closeProfileModal });
+  }
+
+  function closeProfileModal() {
+    hideModal(profileModal);
+  }
+
+  profileLink?.addEventListener("click", (event) => {
+    event.preventDefault();
+    openProfileModal();
+  });
+
+  document
+    .getElementById("close-profile-modal-btn")
+    ?.addEventListener("click", closeProfileModal);
+  document
+    .getElementById("profile-modal-done-btn")
+    ?.addEventListener("click", closeProfileModal);
 
   document.addEventListener("click", (event) => {
     if (

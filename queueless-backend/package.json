@@ -8,6 +8,7 @@
     "test:watch": "vitest",
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
+    "seed:demo": "node scripts/seed-demo.js",
     "postinstall": "prisma skills sync || exit 0"
   },
   "keywords": [],
