@@ -1,4 +1,31 @@
 import API_BASE_URL from "./config";
+import {
+  closeModal as hideModal,
+  exitAndNavigate,
+  openModal as showModal,
+  setMenuOpen,
+} from "./ui/motion.js";
+
+const user = JSON.parse(localStorage.getItem("user") || "null");
+const customerName = user?.name || "Customer";
+
+const initials =
+  customerName
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean)
+    .map((part) => part[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase() || "--";
+
+const profileName = document.getElementById("profile-name");
+const mobileProfileName = document.getElementById("mobile-profile-name");
+const profileInitials = document.getElementById("profile-initials");
+
+if (profileName) profileName.textContent = customerName;
+if (mobileProfileName) mobileProfileName.textContent = customerName;
+if (profileInitials) profileInitials.textContent = initials;
 
 function escapeHTML(value) {
   return String(value ?? "").replace(
@@ -80,15 +107,43 @@ fetchBusinesses();
 // Profile Menu (Desktop)
 const profileMenuBtn = document.getElementById("profile-menu-btn");
 const profileDropdown = document.getElementById("profile-dropdown");
+const profileLink = document.getElementById("profile-link");
+const profileModal = document.getElementById("profile-modal");
+const profileModalInitials = document.getElementById("profile-modal-initials");
+const customerProfileName = document.getElementById("customer-profile-name");
+const customerProfileEmail = document.getElementById("customer-profile-email");
 
 profileMenuBtn?.addEventListener("click", (event) => {
   event.stopPropagation();
-
-  profileDropdown?.classList.toggle("hidden");
-
-  const isExpanded = !profileDropdown?.classList.contains("hidden");
-  profileMenuBtn.setAttribute("aria-expanded", isExpanded);
+  setMenuOpen(profileMenuBtn, profileDropdown);
 });
+
+function openProfileModal() {
+  if (customerProfileName) customerProfileName.textContent = customerName;
+  if (customerProfileEmail) {
+    customerProfileEmail.textContent = user?.email || "Not provided";
+  }
+  if (profileModalInitials) profileModalInitials.textContent = initials || "--";
+
+  setMenuOpen(profileMenuBtn, profileDropdown, false);
+  showModal(profileModal, { onDismiss: closeProfileModal });
+}
+
+function closeProfileModal() {
+  hideModal(profileModal);
+}
+
+profileLink?.addEventListener("click", (event) => {
+  event.preventDefault();
+  openProfileModal();
+});
+
+document
+  .getElementById("close-profile-modal-btn")
+  ?.addEventListener("click", closeProfileModal);
+document
+  .getElementById("profile-modal-done-btn")
+  ?.addEventListener("click", closeProfileModal);
 
 // Mobile Menu
 const mobileNavToggle = document.getElementById("mobile-nav-toggle");
@@ -96,11 +151,7 @@ const mobileNav = document.getElementById("mobile-nav");
 
 mobileNavToggle?.addEventListener("click", (event) => {
   event.stopPropagation();
-
-  mobileNav?.classList.toggle("hidden");
-
-  const isExpanded = !mobileNav?.classList.contains("hidden");
-  mobileNavToggle.setAttribute("aria-expanded", isExpanded);
+  setMenuOpen(mobileNavToggle, mobileNav);
 });
 
 // Close menus when clicking outside
@@ -111,8 +162,7 @@ document.addEventListener("click", (event) => {
     !profileMenuBtn.contains(event.target) &&
     !profileDropdown.contains(event.target)
   ) {
-    profileDropdown.classList.add("hidden");
-    profileMenuBtn.setAttribute("aria-expanded", "false");
+    setMenuOpen(profileMenuBtn, profileDropdown, false);
   }
 
   if (
@@ -121,9 +171,20 @@ document.addEventListener("click", (event) => {
     !mobileNavToggle.contains(event.target) &&
     !mobileNav.contains(event.target)
   ) {
-    mobileNav.classList.add("hidden");
-    mobileNavToggle.setAttribute("aria-expanded", "false");
+    setMenuOpen(mobileNavToggle, mobileNav, false);
   }
+});
+
+profileDropdown?.querySelectorAll("a, button").forEach((item) => {
+  item.addEventListener("click", () => {
+    setMenuOpen(profileMenuBtn, profileDropdown, false);
+  });
+});
+
+mobileNav?.querySelectorAll("a, button").forEach((item) => {
+  item.addEventListener("click", () => {
+    setMenuOpen(mobileNavToggle, mobileNav, false);
+  });
 });
 
 // Logout
@@ -131,7 +192,7 @@ function logout() {
   localStorage.removeItem("token");
   localStorage.removeItem("user");
 
-  window.location.href = "/login/";
+  exitAndNavigate("/login/");
 }
 
 document.getElementById("logout-btn")?.addEventListener("click", logout);
