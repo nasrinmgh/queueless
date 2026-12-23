@@ -1,5 +1,4 @@
 import API_BASE_URL from "./config";
-import { exitAndNavigate, setMenuOpen } from "./ui/motion.js";
 
 function escapeHTML(value) {
   return String(value ?? "").replace(
@@ -35,26 +34,21 @@ async function fetchBusinesses() {
 
     businessesGrid.innerHTML = businesses
       .map(
-        (business, index) => `
-    <article class="biz-card bg-surface-container-low border border-outline-variant rounded p-gutter-lg flex flex-col justify-between gap-gutter-lg h-full" style="--i: ${index}">
+        (business) => `
+    <article class="bg-surface-container-low border border-outline-variant rounded p-gutter-lg flex flex-col justify-between gap-gutter-lg h-full">
 
         <div class="flex flex-col gap-gutter-sm">
 
-          <div class="flex items-center gap-2">
-            <span class="biz-card__icon" aria-hidden="true">
-              <span class="material-symbols-outlined text-[18px]">storefront</span>
-            </span>
-            <span class="biz-card__category font-mono text-mono-sm text-status-pending">
-              ${escapeHTML(business.service_category || "General Services")}
-            </span>
-          </div>
+          <span class="font-mono text-mono-sm text-status-pending">
+            ${escapeHTML(business.service_category || "General Services")}
+          </span>
 
           <h2 class="font-headline text-headline-md text-on-surface">
             ${escapeHTML(business.name)}
           </h2>
 
           <p class="font-body text-body-md text-on-surface-variant">
-            <span class="material-symbols-outlined text-[16px]" aria-hidden="true">location_on</span>
+            <span class="material-symbols-outlined text-[16px]">location_on</span>
            ${escapeHTML(business.address || "Address not provided")}
           </p>
 
@@ -67,9 +61,8 @@ async function fetchBusinesses() {
         <div class="pt-gutter-md border-t border-outline-variant">
           <a
             href="/new-request/?businessId=${encodeURIComponent(business.id)}"
-            class="btn-glow w-full inline-flex items-center justify-center gap-2 bg-primary text-on-primary px-gutter-lg py-2.5 rounded font-label text-label-lg transition-colors duration-state-change hover:bg-secondary">
+            class="w-full inline-flex items-center justify-center bg-primary text-on-primary px-gutter-lg py-2.5 rounded font-label text-label-lg transition-colors duration-state-change hover:bg-secondary">
             Select Business
-            <span class="material-symbols-outlined text-[18px] icon-shift" aria-hidden="true">arrow_forward</span>
           </a>
         </div>
 
@@ -91,7 +84,10 @@ const profileDropdown = document.getElementById("profile-dropdown");
 profileMenuBtn?.addEventListener("click", (event) => {
   event.stopPropagation();
 
-  setMenuOpen(profileMenuBtn, profileDropdown);
+  profileDropdown?.classList.toggle("hidden");
+
+  const isExpanded = !profileDropdown?.classList.contains("hidden");
+  profileMenuBtn.setAttribute("aria-expanded", isExpanded);
 });
 
 // Mobile Menu
@@ -101,7 +97,10 @@ const mobileNav = document.getElementById("mobile-nav");
 mobileNavToggle?.addEventListener("click", (event) => {
   event.stopPropagation();
 
-  setMenuOpen(mobileNavToggle, mobileNav);
+  mobileNav?.classList.toggle("hidden");
+
+  const isExpanded = !mobileNav?.classList.contains("hidden");
+  mobileNavToggle.setAttribute("aria-expanded", isExpanded);
 });
 
 // Close menus when clicking outside
@@ -112,7 +111,8 @@ document.addEventListener("click", (event) => {
     !profileMenuBtn.contains(event.target) &&
     !profileDropdown.contains(event.target)
   ) {
-    setMenuOpen(profileMenuBtn, profileDropdown, false);
+    profileDropdown.classList.add("hidden");
+    profileMenuBtn.setAttribute("aria-expanded", "false");
   }
 
   if (
@@ -121,15 +121,9 @@ document.addEventListener("click", (event) => {
     !mobileNavToggle.contains(event.target) &&
     !mobileNav.contains(event.target)
   ) {
-    setMenuOpen(mobileNavToggle, mobileNav, false);
+    mobileNav.classList.add("hidden");
+    mobileNavToggle.setAttribute("aria-expanded", "false");
   }
-});
-
-// Close mobile menu after selecting a link
-mobileNav?.querySelectorAll("a").forEach((link) => {
-  link.addEventListener("click", () => {
-    setMenuOpen(mobileNavToggle, mobileNav, false);
-  });
 });
 
 // Logout
@@ -137,7 +131,7 @@ function logout() {
   localStorage.removeItem("token");
   localStorage.removeItem("user");
 
-  exitAndNavigate("/login/");
+  window.location.href = "/login/";
 }
 
 document.getElementById("logout-btn")?.addEventListener("click", logout);
