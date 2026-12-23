@@ -611,6 +611,27 @@
         </div>
     </div>
 
+    <!-- Requests Loading Modal -->
+    <div id="requests-loading-modal" role="dialog" aria-modal="true" aria-labelledby="requests-loading-title"
+        aria-hidden="true" data-modal-static
+        class="modal fixed inset-0 z-40 bg-charcoal/40 items-center justify-center p-gutter-md">
+
+        <div
+            class="modal-panel w-full max-w-[360px] bg-surface-container-low border border-outline-variant rounded p-gutter-lg md:p-gutter-xl flex flex-col items-center text-center gap-gutter-md">
+
+            <span class="loading-spinner" aria-hidden="true"></span>
+
+            <h2 id="requests-loading-title" class="font-headline text-headline-md text-on-surface">
+                Loading requests
+            </h2>
+
+            <p class="font-body text-body-md text-on-surface-variant">
+                Please wait while we fetch your appointment requests.
+            </p>
+
+        </div>
+    </div>
+
     <!-- Session Expired Modal -->
     <div id="session-expired-modal" role="dialog" aria-modal="true" aria-labelledby="session-expired-title"
         aria-hidden="true" data-modal-static

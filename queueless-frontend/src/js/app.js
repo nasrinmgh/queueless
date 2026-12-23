@@ -685,7 +685,7 @@ export function handleUnauthorized() {
   localStorage.removeItem("token");
   localStorage.removeItem("user");
 
-  alert("Your session has expired. Please log in again.");
+  // showToast("Your session has expired. Please log in again.", { type: "error" });
 
   window.location.href = "/login/";
 }

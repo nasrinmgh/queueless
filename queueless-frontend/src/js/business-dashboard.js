@@ -5,6 +5,7 @@ import {
   exitAndNavigate,
   openModal as showModal,
   setMenuOpen,
+  showToast,
   swapViews,
 } from "./ui/motion.js";
 
@@ -247,6 +248,9 @@ import {
   let requests = [];
   let activeFilter = "all";
   let activeSection = "overview";
+  const requestsLoadingModal = document.getElementById(
+    "requests-loading-modal",
+  );
 
   // Authentication
   const token = localStorage.getItem("token");
@@ -336,6 +340,8 @@ import {
 
   // Fetch requests from backend
   async function fetchBusinessRequests() {
+    showModal(requestsLoadingModal);
+
     try {
       const response = await fetch(
         `${API_BASE_URL}/api/appointments/business-requests`,
@@ -364,6 +370,8 @@ import {
       }
     } catch (error) {
       console.error(error);
+    } finally {
+      hideModal(requestsLoadingModal);
     }
   }
 
@@ -694,8 +702,9 @@ import {
       await fetchBusinessRequests();
     } catch (error) {
       console.error(error);
-      alert(
+      showToast(
         "We couldn't update the request. Please refresh to check its status, then try again.",
+        { type: "error", duration: 5000 },
       );
     }
   }
@@ -904,7 +913,10 @@ import {
       });
     } catch (error) {
       console.error(error);
-      alert("We couldn't load your profile. Please refresh the page.");
+      showToast("We couldn't load your profile. Please refresh the page.", {
+        type: "error",
+        duration: 5000,
+      });
     }
   }
 
@@ -964,8 +976,9 @@ import {
       swapViews(profileForm, profileReadonly);
     } catch (error) {
       console.error(error);
-      alert(
+      showToast(
         "We couldn't save your profile. Please check your connection and try again.",
+        { type: "error", duration: 5000 },
       );
     }
   });

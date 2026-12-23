@@ -149,8 +149,26 @@
                     </a>
                 </div>
 
+                <!-- Loading State -->
+                <div id="new-request-loading" role="status" aria-live="polite"
+                    class="bg-surface-container-low border border-outline-variant rounded p-gutter-lg md:p-gutter-xl flex flex-col items-center text-center gap-gutter-md">
+
+                    <span id="new-request-loading-spinner" class="loading-spinner" aria-hidden="true"></span>
+
+                    <div class="flex flex-col gap-1">
+                        <p id="new-request-loading-title" class="font-headline text-headline-md text-on-surface">
+                            Loading business details
+                        </p>
+
+                        <p id="new-request-loading-text" class="font-body text-body-md text-on-surface-variant">
+                            Preparing your appointment request...
+                        </p>
+                    </div>
+                </div>
+
                 <!-- Two-Column Layout: Selected Business Summary + Request Form -->
-                <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
+                <div id="new-request-content"
+                    class="hidden grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg items-start">
 
                     <!-- Selected Business Summary -->
                     <aside class="lg:col-span-5">

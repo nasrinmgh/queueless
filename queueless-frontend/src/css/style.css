@@ -238,6 +238,18 @@ button.is-loading .btn-spinner {
   margin-right: 0.5em;
 }
 
+/* Page and modal loading spinner */
+.loading-spinner {
+  display: inline-block;
+  width: 2.5rem;
+  height: 2.5rem;
+  flex: none;
+  border-radius: 9999px;
+  border: 3px solid var(--color-primary-container);
+  border-top-color: var(--color-primary);
+  animation: spin 700ms linear infinite;
+}
+
 button.is-loading [data-btn-label] {
   opacity: 0.85;
 }

@@ -21,8 +21,34 @@ const errorText = document.getElementById("request-error-text");
 
 const formCard = document.getElementById("request-form-card");
 const confirmationCard = document.getElementById("request-confirmation-card");
+const requestContent = document.getElementById("new-request-content");
+const requestLoading = document.getElementById("new-request-loading");
+const requestLoadingSpinner = document.getElementById(
+  "new-request-loading-spinner",
+);
+const requestLoadingTitle = document.getElementById(
+  "new-request-loading-title",
+);
+const requestLoadingText = document.getElementById("new-request-loading-text");
 
 const submitAnotherBtn = document.getElementById("submit-another-request-btn");
+
+function showRequestContent() {
+  requestLoading?.classList.add("hidden");
+  requestContent?.classList.remove("hidden");
+}
+
+function showRequestLoadError() {
+  requestLoadingSpinner?.classList.add("hidden");
+
+  if (requestLoadingTitle) {
+    requestLoadingTitle.textContent = "Unable to load business details";
+  }
+
+  if (requestLoadingText) {
+    requestLoadingText.textContent = "Please go back and try again.";
+  }
+}
 
 function handleSessionExpired() {
   localStorage.removeItem("token");
@@ -117,8 +143,11 @@ async function loadSelectedBusiness() {
       business.working_hours || "Working hours not provided";
     businessDescription.textContent =
       business.description || "No additional information available.";
+
+    showRequestContent();
   } catch (error) {
     console.error("Error loading business:", error);
+    showRequestLoadError();
   }
 }
 

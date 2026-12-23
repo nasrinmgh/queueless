@@ -4,6 +4,7 @@ import {
   exitAndNavigate,
   openModal as showModal,
   setMenuOpen,
+  showToast,
 } from "./ui/motion.js";
 
 (() => {
@@ -55,6 +56,9 @@ import {
   const mobileList = document.getElementById("mobile-requests-list");
   const emptyState = document.getElementById("empty-state");
   const tbody = document.getElementById("desktop-requests-tbody");
+  const requestsLoadingModal = document.getElementById(
+    "requests-loading-modal",
+  );
 
   // 5. Helpers
   function escapeHTML(value) {
@@ -154,6 +158,8 @@ import {
 
   // 7. Fetch customer requests
   async function fetchRequests() {
+    showModal(requestsLoadingModal);
+
     try {
       const response = await fetch(
         `${API_BASE_URL}/api/appointments/my-requests`,
@@ -208,6 +214,8 @@ import {
 
       tableWrapper?.classList.add("hidden");
       mobileList?.classList.add("hidden");
+    } finally {
+      hideModal(requestsLoadingModal);
     }
   }
 
@@ -493,8 +501,9 @@ import {
       openSuccessModal();
     } catch (error) {
       console.error(error);
-      alert(
+      showToast(
         "We couldn't cancel your appointment. Please refresh the page to check its status, then try again.",
+        { type: "error", duration: 5000 },
       );
     } finally {
       confirmCancelBtn.disabled = false;
