@@ -65,6 +65,18 @@ router.post("/", async (req, res) => {
       });
     }
 
+    const existing = await pool.query(
+      `SELECT 1 FROM customer WHERE LOWER(email) = $1
+   UNION ALL
+   SELECT 1 FROM businesses WHERE LOWER(email) = $1
+   LIMIT 1`,
+      [normalizedEmail],
+    );
+
+    if (existing.rows.length > 0) {
+      return res.status(409).json({ error: "Email already registered" });
+    }
+
     const passwordHash = await bcrypt.hash(password, 10);
 
     const result = await pool.query(
@@ -178,6 +190,12 @@ router.put(
       address,
       description,
     } = req.body;
+
+    if (typeof name !== "string" || !name.trim() || name.trim().length > 100) {
+      return res
+        .status(400)
+        .json({ error: "Business name is required (max 100 characters)" });
+    }
 
     try {
       const result = await pool.query(

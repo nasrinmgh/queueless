@@ -70,6 +70,20 @@ router.post(
           error: "Preferred end date must be on or after the start date",
         });
       }
+
+      if (
+        typeof service_type !== "string" ||
+        !service_type.trim() ||
+        service_type.length > 100
+      ) {
+        return res
+          .status(400)
+          .json({ error: "Service type is required (max 100 characters)" });
+      }
+
+      if (description != null && typeof description !== "string") {
+        return res.status(400).json({ error: "Description must be text" });
+      }
       const result = await pool.query(
         `INSERT INTO appointment_requests
    (
@@ -298,10 +312,11 @@ router.put(
           error: `Cannot change status from ${currentStatus} to ${status}`,
         });
       }
-
       // Check whether the assigned appointment date is within the preferred range
       if (status === "confirmed") {
-        const assignedDate = appointment_at.slice(0, 10);
+        const assignedDate = new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Europe/Berlin",
+        }).format(new Date(appointment_at));
 
         const { preferred_date_from, preferred_date_to } =
           currentRequest.rows[0];

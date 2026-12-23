@@ -3,6 +3,7 @@ const request = require("supertest");
 const app = require("../src/app");
 const pool = require("../src/config/db");
 
+// Customer Register Test
 describe("Customer Registration API", () => {
   beforeEach(async () => {
     await pool.query("DELETE FROM customer");
@@ -68,7 +69,7 @@ afterAll(async () => {
   await pool.end();
 });
 
-//
+// Customer Login Tests
 describe("Customer Login API", () => {
   const customer = {
     name: "Login Test",

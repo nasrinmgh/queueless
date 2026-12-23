@@ -49,6 +49,18 @@ router.post("/", async (req, res) => {
       });
     }
 
+    const existing = await pool.query(
+      `SELECT 1 FROM customer WHERE LOWER(email) = $1
+   UNION ALL
+   SELECT 1 FROM businesses WHERE LOWER(email) = $1
+   LIMIT 1`,
+      [normalizedEmail],
+    );
+
+    if (existing.rows.length > 0) {
+      return res.status(409).json({ error: "Email already registered" });
+    }
+
     const passwordHash = await bcrypt.hash(password, 10);
 
     const result = await pool.query(

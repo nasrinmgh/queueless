@@ -2,8 +2,6 @@
 -- PostgreSQL database dump
 --
 
-\restrict rGqfItw7RqhLHrc9MLYg2OJQS65XKqIDA1qPchMmV7TsXUoyQE06QNtsvl4KY4H
-
 -- Dumped from database version 19.0
 -- Dumped by pg_dump version 19.0
 
@@ -230,5 +228,4 @@ ALTER TABLE ONLY public.appointment_requests
 -- PostgreSQL database dump complete
 --
 
-\unrestrict rGqfItw7RqhLHrc9MLYg2OJQS65XKqIDA1qPchMmV7TsXUoyQE06QNtsvl4KY4H
 
